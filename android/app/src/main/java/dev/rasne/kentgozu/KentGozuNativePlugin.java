@@ -45,6 +45,31 @@ public class KentGozuNativePlugin extends Plugin {
     private static final long RECENT_LOCATION_MAX_AGE_MS = 120_000L;
     private static final float GOOD_ACCURACY_METERS = 65.0f;
 
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private LocationManager activeLocationManager;
+    private LocationListener activeLocationListener;
+    private Runnable activeTimeoutRunnable;
+
+    private void cleanupActiveLocationRequest() {
+        if (activeTimeoutRunnable != null) {
+            mainHandler.removeCallbacks(activeTimeoutRunnable);
+            activeTimeoutRunnable = null;
+        }
+        if (activeLocationManager != null && activeLocationListener != null) {
+            try {
+                activeLocationManager.removeUpdates(activeLocationListener);
+            } catch (Exception ignored) {}
+        }
+        activeLocationListener = null;
+        activeLocationManager = null;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        cleanupActiveLocationRequest();
+        super.handleOnDestroy();
+    }
+
     private boolean hasLocationPermission() {
         Context ctx = getContext();
         if (ctx == null) return false;
@@ -110,7 +135,6 @@ public class KentGozuNativePlugin extends Plugin {
 
         int rawTimeout = call.getInt("timeout", 12000);
         final long timeoutMs = Math.max(3000L, Math.min(20000L, rawTimeout));
-        final Handler mainHandler = new Handler(Looper.getMainLooper());
         final boolean[] settled = new boolean[] { false };
         final Location fallbackLocation = bestLastKnown;
         final LocationListener[] listenerHolder = new LocationListener[1];
@@ -118,11 +142,7 @@ public class KentGozuNativePlugin extends Plugin {
         final Runnable timeoutRunnable = () -> {
             if (settled[0]) return;
             settled[0] = true;
-            if (listenerHolder[0] != null) {
-                try {
-                    locationManager.removeUpdates(listenerHolder[0]);
-                } catch (Exception ignored) {}
-            }
+            cleanupActiveLocationRequest();
             if (fallbackLocation != null) {
                 call.resolve(buildLocationResult(fallbackLocation));
             } else {
@@ -135,10 +155,7 @@ public class KentGozuNativePlugin extends Plugin {
             public void onLocationChanged(@NonNull Location location) {
                 if (settled[0]) return;
                 settled[0] = true;
-                mainHandler.removeCallbacks(timeoutRunnable);
-                try {
-                    locationManager.removeUpdates(this);
-                } catch (Exception ignored) {}
+                cleanupActiveLocationRequest();
                 call.resolve(buildLocationResult(location));
             }
 
@@ -154,6 +171,10 @@ public class KentGozuNativePlugin extends Plugin {
         };
 
         mainHandler.post(() -> {
+            cleanupActiveLocationRequest();
+            activeLocationManager = locationManager;
+            activeLocationListener = listenerHolder[0];
+            activeTimeoutRunnable = timeoutRunnable;
             try {
                 if (gpsEnabled) {
                     locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, listenerHolder[0], Looper.getMainLooper());
@@ -165,7 +186,7 @@ public class KentGozuNativePlugin extends Plugin {
             } catch (Exception ex) {
                 if (!settled[0]) {
                     settled[0] = true;
-                    mainHandler.removeCallbacks(timeoutRunnable);
+                    cleanupActiveLocationRequest();
                     if (fallbackLocation != null) {
                         call.resolve(buildLocationResult(fallbackLocation));
                     } else {

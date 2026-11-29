@@ -543,6 +543,10 @@ export default function LocationPicker({
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
+              role="combobox"
+              aria-expanded={showSearchDropdown && (addressSearchResults.length > 0 || Boolean(addressSearchError))}
+              aria-controls="location-search-results"
+              aria-autocomplete="list"
               aria-label="İstanbul içinde sokak, mahalle veya adres ara"
               placeholder="Sokak, mahalle veya cadde ara (örn: Bağdat Caddesi Kadıköy)..."
               value={addressSearchQuery}
@@ -601,6 +605,7 @@ export default function LocationPicker({
 
         {showSearchDropdown && (addressSearchResults.length > 0 || addressSearchError) && (
           <div
+            id="location-search-results"
             role="listbox"
             aria-label="Adres arama sonuçları"
             className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden max-h-64 overflow-y-auto animate-in fade-in duration-100"
@@ -618,6 +623,7 @@ export default function LocationPicker({
                   <button
                     type="button"
                     role="option"
+                    aria-selected={false}
                     key={`${item.place_id}-${item.lat}-${item.lon}`}
                     onClick={() => handleSelectSearchResult(item)}
                     className="w-full text-left px-3.5 py-2.5 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 border-b last:border-b-0 border-slate-100 dark:border-slate-800 flex items-start justify-between gap-2.5 transition-colors cursor-pointer"

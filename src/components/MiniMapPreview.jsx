@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapPin, Navigation } from 'lucide-react';
+import { MapPin, Navigation, WifiOff } from 'lucide-react';
 import { DISTRICT_COORDINATES } from '../data/istanbulData';
 
 // Özel yüksek çözünürlüklü SVG raptiye ikonu (Vite uyumlu, kırık resim yolu sorunu yaratmaz)
@@ -33,6 +33,7 @@ export default function MiniMapPreview({
   const markerRef = useRef(null);
   const onPositionChangeRef = useRef(onPositionChange);
   const [pinCoords, setPinCoords] = useState(null);
+  const [tileError, setTileError] = useState(false);
 
   // Güncel callback'i ref'te tutarak closure sorunlarını engelle
   useEffect(() => {
@@ -108,10 +109,17 @@ export default function MiniMapPreview({
     });
 
     // OpenStreetMap altlık katmanı
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       subdomains: ['a', 'b', 'c']
     }).addTo(map);
+
+    tileLayer.on('tileerror', () => {
+      setTileError(true);
+    });
+    tileLayer.on('tileload', () => {
+      setTileError(false);
+    });
 
     // Yakınlaştırma kontrolünü sağ alta yerleştir
     L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -161,7 +169,7 @@ export default function MiniMapPreview({
     }
   }, [districtObj, hasPreciseCoords]);
 
-  // Koordinat dışarıdan (GPS / props) değiştiğinde haritayı ve iğneyi güncelle
+  // Koordinat dışarıdan (GPS / Adres Arama / props) değiştiğinde haritayı ve iğneyi güncelle
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -170,8 +178,17 @@ export default function MiniMapPreview({
     const lngNum = parseFloat(longitude);
 
     if (!isNaN(latNum) && !isNaN(lngNum) && latNum > 0 && lngNum > 0) {
+      // Kullanıcı haritada iğneyi tıklayıp/sürüklediğinde kendi tetiklediği güncellemede zoom'u bozma
+      const currentPos = markerRef.current?.getLatLng();
+      const isSamePosition =
+        currentPos &&
+        Math.abs(currentPos.lat - latNum) < 1e-6 &&
+        Math.abs(currentPos.lng - lngNum) < 1e-6;
+
+      if (isSamePosition) return;
+
       updateMarkerPosition(latNum, lngNum, false);
-      map.setView([latNum, lngNum], 16, { animate: true });
+      map.setView([latNum, lngNum], Math.max(map.getZoom(), 16), { animate: true });
     }
   }, [latitude, longitude]);
 
@@ -216,8 +233,21 @@ export default function MiniMapPreview({
           )}
         </div>
 
-        {/* Alt Bilgi İpuçları */}
-        <div className="absolute bottom-2.5 left-2.5 z-10 pointer-events-none">
+        {/* Çevrimdışı / Harita Yükleme Hatası Uyarısı */}
+        {tileError && (
+          <div
+            role="status"
+            className="absolute inset-x-2.5 bottom-10 z-10 flex justify-center pointer-events-none"
+          >
+            <div className="bg-amber-950/90 text-amber-100 px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1.5 shadow-md pointer-events-auto">
+              <WifiOff className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <span>Harita görseli yüklenemedi; bağlantınızı kontrol edebilir veya adresi elle girebilirsiniz.</span>
+            </div>
+          </div>
+        )}
+
+        {/* Alt Bilgi İpuçları ve OSM Atfı */}
+        <div className="absolute bottom-2.5 left-2.5 right-12 z-10 pointer-events-none flex items-center justify-between gap-2">
           <div className="bg-slate-900/80 backdrop-blur-xs text-white px-2 py-1 rounded-lg text-[10px] font-mono pointer-events-auto shadow-xs">
             {pinCoords ? (
               <span>📍 {pinCoords.lat}, {pinCoords.lng}</span>
@@ -225,6 +255,15 @@ export default function MiniMapPreview({
               <span>Haritadan nokta seçilmedi</span>
             )}
           </div>
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-white/85 dark:bg-slate-900/85 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 px-1.5 py-0.5 rounded text-[10px] pointer-events-auto shadow-xs transition-colors"
+            title="OpenStreetMap Telif Hakkı"
+          >
+            © OpenStreetMap
+          </a>
         </div>
       </div>
     </div>
