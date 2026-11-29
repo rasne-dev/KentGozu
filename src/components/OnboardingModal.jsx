@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Eye,
   Building2,
@@ -175,6 +175,11 @@ const ONBOARDING_STEPS = [
 export default function OnboardingModal({ isOpen, onClose }) {
   const [currentStep, setCurrentStep] = useState(0);
 
+  const handleComplete = useCallback(() => {
+    safeSetItem('kentgozu-onboarding-seen', 'true');
+    onClose();
+  }, [onClose]);
+
   // Reset to first step whenever opened
   useEffect(() => {
     if (isOpen) {
@@ -204,7 +209,7 @@ export default function OnboardingModal({ isOpen, onClose }) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, currentStep]);
+  }, [isOpen, currentStep, handleComplete]);
 
   if (!isOpen) return null;
 
@@ -224,11 +229,6 @@ export default function OnboardingModal({ isOpen, onClose }) {
     if (currentStep > 0) {
       setCurrentStep((prev) => prev - 1);
     }
-  };
-
-  const handleComplete = () => {
-    safeSetItem('kentgozu-onboarding-seen', 'true');
-    onClose();
   };
 
   return (

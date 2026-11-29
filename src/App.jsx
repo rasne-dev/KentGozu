@@ -51,15 +51,6 @@ export default function App() {
 
   const handleCloseOnboarding = () => {
     setIsOnboardingOpen(false);
-    const isNative = Capacitor.isNativePlatform();
-    const isMobile = typeof window !== 'undefined' && (
-      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-      window.innerWidth < 768
-    );
-    const alreadySeen = safeGetItem('kentgozu-apk-prompt-seen');
-    if (isMobile && !isNative && !alreadySeen) {
-      setTimeout(() => setShowApkPrompt(true), 600);
-    }
   };
 
   // Dark mode state

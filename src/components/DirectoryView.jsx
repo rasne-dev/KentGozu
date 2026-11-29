@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { 
   Building2, 
   Search, 
@@ -32,6 +32,13 @@ export default function DirectoryView({ onSelectDistrictForReport }) {
   const [sideFilter, setSideFilter] = useState('ALL');
   const [expandedCards, setExpandedCards] = useState({});
   const [copiedEmail, setCopiedEmail] = useState(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const toggleCardExpand = (id) => {
     setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -42,7 +49,8 @@ export default function DirectoryView({ onSelectDistrictForReport }) {
     const ok = await copyTextToClipboard(email);
     if (ok) {
       setCopiedEmail(email);
-      setTimeout(() => setCopiedEmail(null), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedEmail(null), 2000);
     }
   };
 

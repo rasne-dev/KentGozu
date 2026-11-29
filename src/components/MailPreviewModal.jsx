@@ -32,6 +32,13 @@ export default function MailPreviewModal({
   const [showMailOpeningHint, setShowMailOpeningHint] = useState(false);
   const [showOtherOptions, setShowOtherOptions] = useState(false);
   const optionsMenuRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Dışarı tıklandığında diğer seçenekler menüsünü kapat
   useEffect(() => {
@@ -89,13 +96,18 @@ export default function MailPreviewModal({
     dateStr = new Date().toLocaleString('tr-TR');
   }
 
+  const fallbackDescription =
+    (selectedIssue?.placeholder || '').replace(/^Örn:\s*/i, '').trim() ||
+    'Kentsel aksaklık yerinde tespit edilmiştir.';
+  const effectiveDescription = userNote.trim() || fallbackDescription;
+
   const body = `Sayın İlgili Kurum ve Belediye Yetkilileri,
 
 3071 sayılı Dilekçe Hakkının Kullanılmasına Dair Kanun kapsamında, aşağıda detayları, adresi ve koordinatları belirtilen kentsel aksaklığın incelenerek ivedilikle giderilmesini arz ve talep ederim.
 
 ■ BİLDİRİM BİLGİLERİ:
 - Sorun Türü: ${issueTitle}
-- Açıklama: ${userNote.trim() || selectedIssue?.placeholder || 'Kentsel aksaklık yerinde tespit edilmiştir.'}
+- Açıklama: ${effectiveDescription}
 - Tarih / Zaman: ${dateStr}
 
 ■ KONUM VE ADRES BİLGİLERİ:
@@ -121,7 +133,8 @@ ${userName.trim() || 'Bir Kent Sakini'}
     const ok = await copyTextToClipboard(text);
     if (ok) {
       setCopiedField(fieldName);
-      setTimeout(() => setCopiedField(null), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedField(null), 2000);
     }
   };
 
@@ -164,7 +177,7 @@ ${userName.trim() || 'Bir Kent Sakini'}
     `*Sorun:* ${issueTitle}`,
     `*Konum:* ${locationData.fullAddress || districtTitle}`,
     locationData.latitude && locationData.longitude ? `*Harita Konumu:* https://www.google.com/maps?q=${locationData.latitude},${locationData.longitude}` : null,
-    `*Açıklama:* ${userNote.trim() || selectedIssue?.placeholder || 'Kentsel aksaklık yerinde tespit edilmiştir.'}`,
+    `*Açıklama:* ${effectiveDescription}`,
     userName.trim() ? `*Bildiren:* ${userName.trim()}` : null
   ].filter(Boolean).join('\n');
 
