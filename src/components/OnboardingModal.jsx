@@ -61,7 +61,7 @@ const ONBOARDING_STEPS = [
 
         <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-          <span>39 İlçe Belediyesi, İBB, İSKİ, Karayolları ve BEDAŞ/AYEDAŞ güncel kurumsal kanalları sisteme entegredir.</span>
+          <span>İstanbul, Ankara, İzmir, Bursa, Kocaeli, Sakarya, Tekirdağ ve Antalya'daki ilçe belediyeleri, büyükşehir belediyeleri, su idareleri, elektrik şirketleri ve Karayolları sisteme tanımlıdır.</span>
         </div>
       </div>
     )
@@ -77,20 +77,20 @@ const ONBOARDING_STEPS = [
     content: (
       <div className="space-y-3">
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          İstanbul’da sokak ilçe belediyesine, ana cadde İBB’ye, otoyol Karayolları’na, su arızası İSKİ’ye, elektrik ise BEDAŞ veya AYEDAŞ’a aittir. KentGözü, konumunuza ve aksaklık türüne göre doğru kurumu sizin yerinize anında bulur.
+          Büyükşehirlerde sokak ilçe belediyesine, ana cadde büyükşehir belediyesine, otoyol Karayolları’na, su arızası su idaresine (İSKİ, ASKİ, İZSU…), elektrik ise bölgenin dağıtım şirketine aittir. KentGözü, konumunuza ve aksaklık türüne göre doğru kurumu sizin yerinize anında bulur.
         </p>
         <div className="space-y-2 pt-1 text-xs">
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <span className="font-medium text-slate-700 dark:text-slate-300">Ara Sokak & Parklar</span>
-            <span className="text-indigo-600 dark:text-indigo-400 font-semibold">39 İlçe Belediyesi</span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-semibold">İlçe Belediyesi</span>
           </div>
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <span className="font-medium text-slate-700 dark:text-slate-300">Ana Arter, Cadde & Meydanlar</span>
-            <span className="text-blue-600 dark:text-blue-400 font-semibold">İstanbul Büyükşehir Bld. (İBB)</span>
+            <span className="text-blue-600 dark:text-blue-400 font-semibold">Büyükşehir Belediyesi</span>
           </div>
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <span className="font-medium text-slate-700 dark:text-slate-300">Su, Elektrik & Otoyollar</span>
-            <span className="text-amber-600 dark:text-amber-400 font-semibold">İSKİ, BEDAŞ/AYEDAŞ, Karayolları</span>
+            <span className="text-amber-600 dark:text-amber-400 font-semibold">Su İdaresi, Elektrik Şirketi, Karayolları</span>
           </div>
         </div>
       </div>

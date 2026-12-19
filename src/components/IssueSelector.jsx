@@ -130,7 +130,7 @@ export default function IssueSelector({ selectedIssue, onSelectIssue, isInvalid 
               Adım 1: Sorun Türünü Seçin
             </label>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Bildiriminizin ilgili birime (Fen İşleri, Zabıta, İSKİ vb.) yönlendirilmesini sağlar.
+              Bildiriminizin ilgili birime (Fen İşleri, Zabıta, su idaresi vb.) yönlendirilmesini sağlar.
             </p>
           </div>
         </div>

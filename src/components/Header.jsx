@@ -29,7 +29,7 @@ export default function Header({ activeTab, setActiveTab, onOpenLegal, onOpenOnb
                   Kent<span className="text-blue-600 dark:text-blue-400">Gözü</span>
                 </span>
                 <span className="text-[11px] font-semibold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full border border-blue-200/60 dark:border-blue-800/60">
-                  İstanbul
+                  8 Büyükşehir
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">

@@ -16,16 +16,14 @@
 
 ### 2. Resmi Kurum ve Temsil Yasal Uyarısı (Disclaimer)
 
-* **Kamu Kurumu veya Belediye Değildir:** KentGözü herhangi bir kamu kurumunu, bakanlığı, valiliği, İstanbul Büyükşehir Belediyesi'ni veya ilçe belediyelerini **TEMSİL ETMEMEKTEDİR** ve resmi bir devlet uygulaması değildir.
+* **Kamu Kurumu veya Belediye Değildir:** KentGözü herhangi bir kamu kurumunu, bakanlığı, valiliği, büyükşehir belediyelerini veya ilçe belediyelerini **TEMSİL ETMEMEKTEDİR** ve resmi bir devlet uygulaması değildir.
 * **Anayasal Dilekçe Hakkı Aracıdır:** Uygulama; vatandaşların Türkiye Cumhuriyeti Anayasası'nın 74. Maddesi ve 3071 Sayılı Dilekçe Hakkının Kullanılmasına Dair Kanun kapsamındaki anayasal başvuru haklarını kullanarak, kamuya açık resmi kurumsal e-posta adreslerine kentsel aksaklık bildirim dilekçesi hazırlamasını kolaylaştıran bağımsız bir sivil katılım platformudur.
 * **Kullanıcı Kontrollü Gönderim:** Uygulama arka planda doğrudan bildirim göndermez; hazırlanan resmi dilekçe formatı kullanıcının cihazındaki e-posta istemcisine (Gmail, Outlook vb.) aktarılır. Başvurunun gönderilmesi tamamen kullanıcının kendi hür iradesi ve kendi e-posta hesabı üzerinden gerçekleştirilir.
 * **Resmi Bilgi Kaynakları:** Uygulama içerisindeki yetki alanları ve kurumsal iletişim bilgileri, ilgili kamu kurumlarının halka açık resmi internet sitelerinden derlenmiştir:
   * T.C. Mevzuat Bilgi Sistemi (3071 Sayılı Kanun): https://www.mevzuat.gov.tr
-  * İstanbul Büyükşehir Belediyesi (İBB Çözüm Merkezi): https://www.ibb.istanbul
-  * Karayolları Genel Müdürlüğü (1. Bölge): https://www.kgm.gov.tr
-  * İSKİ Genel Müdürlüğü: https://www.iski.istanbul
-  * BEDAŞ: https://www.bedas.com.tr | AYEDAŞ: https://www.ayedas.com.tr
-  * İstanbul 39 İlçe Belediyesi Resmi Siteleri (`.bel.tr`)
+  * Karayolları Genel Müdürlüğü: https://www.kgm.gov.tr
+  * Desteklenen 8 ilin (İstanbul, Ankara, İzmir, Bursa, Kocaeli, Sakarya, Tekirdağ, Antalya) büyükşehir belediyeleri, su idareleri, elektrik dağıtım şirketleri ve ilçe belediyelerinin resmi internet siteleri (`.bel.tr`, `.gov.tr`)
+  * İletişim bilgileri kurumlar tarafından değiştirilebileceği için güncel veya eksiksiz olduğu garanti edilmez; göndermeden önce alıcıların kontrol edilmesi önerilir.
 
 ---
 

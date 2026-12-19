@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Building2, Check, Mail, Phone, ShieldCheck, Info, MessageSquare } from 'lucide-react';
+import { Building2, Check, Mail, Phone, ShieldCheck, Info, MessageSquare, Globe } from 'lucide-react';
 import { getCleanPhoneNumber, formatWhatsAppUrl } from '../utils/helpers';
 
 export default function AuthoritySelector({
@@ -32,10 +32,10 @@ export default function AuthoritySelector({
   const selectAll = () => {
     setMinSelectionHint(false);
     if (onSetSelectedEmails) {
-      onSetSelectedEmails(authorities.map((a) => a.email));
+      onSetSelectedEmails(authorities.map((a) => a.email).filter(Boolean));
     } else {
       authorities.forEach((auth) => {
-        if (!selectedEmails.includes(auth.email)) {
+        if (auth.email && !selectedEmails.includes(auth.email)) {
           toggleEmailSelection(auth.email);
         }
       });
@@ -44,7 +44,8 @@ export default function AuthoritySelector({
 
   const selectOnlyPrimary = () => {
     setMinSelectionHint(false);
-    const primary = authorities.find((a) => a.isPrimary) || authorities[0];
+    const mailable = authorities.filter((a) => a.email);
+    const primary = mailable.find((a) => a.isPrimary) || mailable[0];
     if (primary) {
       if (onSetSelectedEmails) {
         onSetSelectedEmails([primary.email]);
@@ -79,7 +80,7 @@ export default function AuthoritySelector({
               <span>Adım 4: Yetkili Kurumlar & İletişim Kanalları</span>
             </label>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Konumunuza ve aksaklık türüne göre otomatik eşleşen kurumlar. E-posta taslağınız bu adreslere iletilir.
+              Konumunuza ve sorun türüne göre eşleşen kurumlar. Asıl yetkili kurum "Kime", diğerleri "Bilgi (CC)" olarak eklenir; istemediğinizi kaldırabilirsiniz.
             </p>
           </div>
         </div>
@@ -123,40 +124,48 @@ export default function AuthoritySelector({
       ) : (
         <div className="space-y-2.5">
           {authorities.map((auth) => {
-            const isChecked = selectedEmails.includes(auth.email);
+            const hasEmail = Boolean(auth.email);
+            const isChecked = hasEmail && selectedEmails.includes(auth.email);
+            const isTo = isChecked && selectedEmails[0] === auth.email;
             const cleanPhone = getCleanPhoneNumber(auth.phone);
             const wpUrl = auth.whatsapp ? formatWhatsAppUrl(auth.whatsapp, 'Merhaba, kentsel aksaklık bildirimi için iletişime geçiyorum.') : null;
 
             return (
               <div
-                key={auth.email}
-                role="checkbox"
-                aria-checked={isChecked}
-                aria-label={`${auth.name} (${auth.role || 'Yetkili Kurum'}) seçimi`}
-                tabIndex={0}
-                onClick={() => handleToggleEmail(auth.email)}
+                key={auth.email || `${auth.cityId || ''}:${auth.id}`}
+                role={hasEmail ? 'checkbox' : 'group'}
+                aria-checked={hasEmail ? isChecked : undefined}
+                aria-label={`${auth.name} (${auth.role || 'Yetkili Kurum'})${hasEmail ? ' seçimi' : ''}`}
+                tabIndex={hasEmail ? 0 : -1}
+                onClick={() => hasEmail && handleToggleEmail(auth.email)}
                 onKeyDown={(e) => {
-                  if (e.key === ' ' || e.key === 'Enter') {
+                  if (hasEmail && (e.key === ' ' || e.key === 'Enter')) {
                     e.preventDefault();
                     handleToggleEmail(auth.email);
                   }
                 }}
-                className={`p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
-                  isChecked
+                className={`p-3 sm:p-3.5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
+                  !hasEmail
+                    ? 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-800/40'
+                    : isChecked
                     ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/50 shadow-xs ring-1 ring-blue-500/20'
                     : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/40 opacity-70 hover:opacity-100'
-                }`}
+                } ${hasEmail ? 'cursor-pointer' : ''}`}
               >
                 <div className="flex items-start gap-3">
-                  <div
-                    className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
-                      isChecked
-                        ? 'bg-blue-600 border-blue-600 text-white'
-                        : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800'
-                    }`}
-                  >
-                    {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                  </div>
+                  {hasEmail ? (
+                    <div
+                      className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
+                        isChecked
+                          ? 'bg-blue-600 border-blue-600 text-white'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800'
+                      }`}
+                    >
+                      {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </div>
+                  ) : (
+                    <Phone className="mt-0.5 w-5 h-5 p-0.5 text-slate-400 shrink-0" aria-hidden="true" />
+                  )}
 
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -173,10 +182,17 @@ export default function AuthoritySelector({
                     </div>
 
                     <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 mt-1 flex-wrap">
-                      <span className="inline-flex items-center gap-1 font-mono text-blue-700 dark:text-blue-400 font-medium">
-                        <Mail className="w-3.5 h-3.5" />
-                        {auth.email}
-                      </span>
+                      {hasEmail ? (
+                        <span className="inline-flex items-center gap-1 font-mono text-blue-700 dark:text-blue-400 font-medium">
+                          <Mail className="w-3.5 h-3.5" />
+                          {auth.email}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                          <Mail className="w-3.5 h-3.5" />
+                          E-posta adresi yayımlanmıyor
+                        </span>
+                      )}
 
                       {auth.phone && cleanPhone && (
                         <a
@@ -187,6 +203,20 @@ export default function AuthoritySelector({
                         >
                           <Phone className="w-3.5 h-3.5" />
                           <span>{auth.phone}</span>
+                        </a>
+                      )}
+
+                      {!hasEmail && (auth.contactUrl || auth.website) && (
+                        <a
+                          href={auth.contactUrl || auth.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline font-medium"
+                          title="Kurumun resmi sitesinden başvuru yapın"
+                        >
+                          <Globe className="w-3.5 h-3.5" />
+                          <span>Resmi siteden başvur</span>
                         </a>
                       )}
 
@@ -213,18 +243,26 @@ export default function AuthoritySelector({
                   </div>
                 </div>
 
-                <div className="text-right shrink-0">
-                  <span className={`text-[11px] font-semibold px-2 py-1 rounded-lg ${
-                    isChecked
-                      ? 'text-blue-700 dark:text-blue-300 bg-blue-100/60 dark:bg-blue-900/40'
-                      : 'text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800'
-                  }`}>
-                    {isChecked ? '✓ Gönderim Listesinde' : 'Hariç Tutuldu'}
-                  </span>
-                </div>
+                {hasEmail && (
+                  <div className="text-right shrink-0">
+                    <span className={`text-[11px] font-semibold px-2 py-1 rounded-lg ${
+                      isTo
+                        ? 'text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-900/40'
+                        : isChecked
+                        ? 'text-blue-700 dark:text-blue-300 bg-blue-100/60 dark:bg-blue-900/40'
+                        : 'text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800'
+                    }`}>
+                      {isTo ? '✓ Kime (Asıl Alıcı)' : isChecked ? '✓ Bilgi (CC)' : 'Gönderilmeyecek'}
+                    </span>
+                  </div>
+                )}
               </div>
             );
           })}
+          <p className="text-[11px] text-slate-400 dark:text-slate-500 flex items-start gap-1.5 pt-0.5">
+            <Info className="w-3.5 h-3.5 shrink-0 mt-px" />
+            <span>İletişim bilgileri kamuya açık kaynaklardan derlenmiştir ve güncel olmayabilir. Göndermeden önce alıcıları kontrol ediniz.</span>
+          </p>
         </div>
       )}
     </div>

@@ -1,0 +1,111 @@
+// İstanbul: kurumlar ve 39 ilçe belediyesi
+export default {
+  id: 'istanbul',
+  name: 'İstanbul',
+  center: [41.0082, 28.9784],
+  // Nominatim viewbox: batı,kuzey,doğu,güney
+  viewbox: '27.95,41.60,29.95,40.75',
+  highwayLabel: 'Otoyol / TEM / E-5 (D-100) / Çevre Yolu',
+  sides: [
+    { id: 'Avrupa', label: 'Avrupa Yakası' },
+    { id: 'Anadolu', label: 'Anadolu Yakası' }
+  ],
+  metro: {
+    id: 'ibb',
+    name: 'İstanbul Büyükşehir Belediyesi (İBB - Çözüm Merkezi)',
+    shortName: 'İBB Beyaz Masa',
+    email: 'beyazmasa@ibb.gov.tr',
+    secondaryEmail: 'bilgiedinme@ibb.gov.tr',
+    phone: 'ALO 153',
+    whatsapp: '+905521530034',
+    website: 'https://www.ibb.istanbul',
+    description: 'Genişliği 14 metre üzeri ana arterler, bulvarlar, metrobüs ve tramvay güzergahları, ana caddeler, meydanlar, sahil yolları, köprülü kavşaklar ve trafik sinyalizasyonu İBB Çözüm Merkezi (Beyaz Masa) yetki ve sorumluluk alanındadır.',
+    badge: 'Ana Arter & Bulvarlar',
+    abbr: 'İBB'
+  },
+  water: {
+    id: 'iski',
+    name: 'İSKİ Genel Müdürlüğü (İstanbul Su ve Kanalizasyon)',
+    shortName: 'İSKİ',
+    email: 'iski@iski.gov.tr',
+    phone: 'ALO 185',
+    website: 'https://www.iski.istanbul',
+    description: 'Ana kanalizasyon hatları, yağmur suyu mazgalları, atık su ızgaraları, rögar kapakları, temiz su patlakları, su baskınları ve altyapı kazı alanlarının kontrolü İSKİ yetkisindedir.',
+    badge: 'Mazgal & Altyapı'
+  },
+  electricity: {
+    Avrupa: {
+      id: 'bedas',
+      name: 'BEDAŞ (Boğaziçi Elektrik Dağıtım - Avrupa Yakası)',
+      shortName: 'BEDAŞ',
+      email: 'alo186@bedas.com.tr',
+      phone: 'ALO 186',
+      website: 'https://www.bedas.com.tr',
+      description: 'Avrupa yakasındaki sokak aydınlatmaları, trafolar ve elektrik direkleri sorumlusudur.',
+      badge: 'Sokak Lambası & Elektrik'
+    },
+    Anadolu: {
+      id: 'ayedas',
+      name: 'AYEDAŞ (Anadolu Yakası Elektrik Dağıtım)',
+      shortName: 'AYEDAŞ',
+      email: 'iletisim@ayedas.com.tr',
+      phone: 'ALO 186',
+      website: 'https://www.ayedas.com.tr',
+      description: 'Anadolu yakasındaki sokak lambaları, aydınlatma arızaları ve direk sorumlusudur.',
+      badge: 'Sokak Lambası & Elektrik'
+    }
+  },
+  kgm: {
+    id: 'kgm',
+    name: 'Karayolları Genel Müdürlüğü (1. Bölge Müdürlüğü - İstanbul)',
+    shortName: 'KGM (Karayolları 1. Bölge)',
+    regionLabel: '1. Bölge Müdürlüğü',
+    email: 'bol01@kgm.gov.tr',
+    secondaryEmail: 'info@kgm.gov.tr',
+    phone: 'ALO 159 / 0212 312 90 00',
+    website: 'https://www.kgm.gov.tr',
+    description: 'Otoyollar (TEM, Kuzey Marmara Otoyolu), E-5 (D-100 Karayolu), Çevre Yolları, Boğaz Köprüleri (15 Temmuz, FSM, Yavuz Sultan Selim) ve bağlantılı devlet yollarının asfalt, çukur, levha ve yol bakımından doğrudan Karayolları 1. Bölge Müdürlüğü saha ekipleri sorumludur.',
+    badge: 'Otoyol & Devlet Yolları'
+  },
+  districts: [
+    { id: 'adalar', district: 'Adalar', side: 'Anadolu', email: 'adalar@adalar.bel.tr', phone: '0216 382 60 00', whatsapp: '0533 052 34 50', website: 'https://www.adalar.bel.tr', coords: [40.8744,29.1293] },
+    { id: 'arnavutkoy', district: 'Arnavutköy', side: 'Avrupa', email: 'arnavutkoy@arnavutkoy.bel.tr', phone: '444 44 59', whatsapp: '0530 918 01 01', website: 'https://www.arnavutkoy.bel.tr', coords: [41.1852,28.7408] },
+    { id: 'atasehir', district: 'Ataşehir', side: 'Anadolu', email: 'iletisim@atasehir.bel.tr', phone: '0216 570 50 00', whatsapp: '0530 041 33 00', website: 'https://www.atasehir.bel.tr', coords: [40.9833,29.1167] },
+    { id: 'avcilar', district: 'Avcılar', side: 'Avrupa', email: 'cozummerkezi@avcilar.bel.tr', phone: '444 69 89', whatsapp: '0535 010 01 53', website: 'https://www.avcilar.bel.tr', coords: [40.9801,28.7175] },
+    { id: 'bagcilar', district: 'Bağcılar', side: 'Avrupa', email: 'halklailiskiler@bagcilar.bel.tr', phone: '0212 410 06 00', whatsapp: '0530 310 70 70', website: 'https://www.bagcilar.bel.tr', coords: [41.0337,28.8576] },
+    { id: 'bahcelievler', district: 'Bahçelievler', side: 'Avrupa', email: 'bimer@bahcelievler.bel.tr', phone: '444 03 11', whatsapp: '0532 590 03 11', website: 'https://www.bahcelievler.bel.tr', coords: [41.0022,28.8606] },
+    { id: 'bakirkoy', district: 'Bakırköy', side: 'Avrupa', email: 'bakirkoy@bakirkoy.bel.tr', phone: '444 68 11', whatsapp: '0530 468 11 00', website: 'https://www.bakirkoy.bel.tr', coords: [40.9782,28.8725] },
+    { id: 'basaksehir', district: 'Başakşehir', side: 'Avrupa', email: 'iletisim@basaksehir.bel.tr', phone: '444 0 669', whatsapp: '0549 840 84 84', website: 'https://www.basaksehir.bel.tr', coords: [41.0969,28.8037] },
+    { id: 'bayrampasa', district: 'Bayrampaşa', side: 'Avrupa', email: 'bayrampasa@bayrampasa.bel.tr', phone: '444 19 90', whatsapp: '0533 153 19 90', website: 'https://www.bayrampasa.bel.tr', coords: [41.0347,28.9126] },
+    { id: 'besiktas', district: 'Beşiktaş', side: 'Avrupa', email: 'iletisim@besiktas.bel.tr', phone: '444 44 55', whatsapp: '0530 200 44 55', website: 'https://www.besiktas.bel.tr', coords: [41.0428,29.0077] },
+    { id: 'beykoz', district: 'Beykoz', side: 'Anadolu', email: 'cozummerkezi@beykoz.bel.tr', phone: '444 66 61', whatsapp: '0530 075 66 61', website: 'https://www.beykoz.bel.tr', coords: [41.1176,29.1008] },
+    { id: 'beylikduzu', district: 'Beylikdüzü', side: 'Avrupa', email: 'iletisim@beylikduzu.bel.tr', phone: '444 09 39', whatsapp: '0533 030 09 39', website: 'https://www.beylikduzu.bel.tr', coords: [41.0037,28.6508] },
+    { id: 'beyoglu', district: 'Beyoğlu', side: 'Avrupa', email: 'iletisim@beyoglu.bel.tr', phone: '444 01 60', whatsapp: '0530 460 01 60', website: 'https://www.beyoglu.bel.tr', coords: [41.0369,28.9774] },
+    { id: 'buyukcekmece', district: 'Büyükçekmece', side: 'Avrupa', email: 'iletisim@bcekmece.bel.tr', phone: '444 0 340', whatsapp: '0530 340 03 40', website: 'https://www.bcekmece.bel.tr', coords: [41.0214,28.5839] },
+    { id: 'catalca', district: 'Çatalca', side: 'Avrupa', email: 'iletisim@catalca.bel.tr', phone: '0212 789 10 03', whatsapp: '0530 468 34 34', website: 'https://www.catalca.bel.tr', coords: [41.1436,28.4614] },
+    { id: 'cekmekoy', district: 'Çekmeköy', side: 'Anadolu', email: 'iletisim@cekmekoy.bel.tr', phone: '0216 600 0 600', whatsapp: '0533 600 0 600', website: 'https://www.cekmekoy.bel.tr', coords: [41.0352,29.1764] },
+    { id: 'esenler', district: 'Esenler', side: 'Avrupa', email: 'esenler@esenler.bel.tr', phone: '444 00 73', whatsapp: '0530 700 00 73', website: 'https://www.esenler.bel.tr', coords: [41.0384,28.8872] },
+    { id: 'esenyurt', district: 'Esenyurt', side: 'Avrupa', email: 'esenyurt@esenyurt.bel.tr', phone: '444 0 411', whatsapp: '0530 500 04 11', website: 'https://www.esenyurt.bel.tr', coords: [41.0343,28.6801] },
+    { id: 'eyupsultan', district: 'Eyüpsultan', side: 'Avrupa', email: 'beyazmasa@eyupsultan.bel.tr', phone: '444 30 00', whatsapp: '0538 440 30 00', website: 'https://www.eyupsultan.bel.tr', coords: [41.0478,28.9333] },
+    { id: 'fatih', district: 'Fatih', side: 'Avrupa', email: 'bilgi@fatih.bel.tr', phone: '0212 453 14 53', whatsapp: '0530 453 14 53', website: 'https://www.fatih.bel.tr', coords: [41.0186,28.9497] },
+    { id: 'gaziosmanpasa', district: 'Gaziosmanpaşa', side: 'Avrupa', email: 'gop@gaziosmanpasa.bel.tr', phone: '444 0 467', whatsapp: '0530 444 19 84', website: 'https://www.gaziosmanpasa.bel.tr', coords: [41.0578,28.9157] },
+    { id: 'gungoren', district: 'Güngören', side: 'Avrupa', email: 'info@gungoren.bel.tr', phone: '444 28 80', whatsapp: '0530 028 80 00', website: 'https://www.gungoren.bel.tr', coords: [41.0163,28.8744] },
+    { id: 'kadikoy', district: 'Kadıköy', side: 'Anadolu', email: 'iletisim@kadikoy.bel.tr', phone: '444 55 22', whatsapp: '0533 155 55 22', website: 'https://www.kadikoy.bel.tr', coords: [40.9927,29.0277] },
+    { id: 'kagithane', district: 'Kağıthane', side: 'Avrupa', email: 'info@kagithane.bel.tr', phone: '444 23 00', whatsapp: '0530 923 00 00', website: 'https://www.kagithane.bel.tr', coords: [41.0811,28.9744] },
+    { id: 'kartal', district: 'Kartal', side: 'Anadolu', email: 'komsuiletisim@kartal.bel.tr', phone: '444 4 578', whatsapp: '0532 153 05 78', website: 'https://www.kartal.bel.tr', coords: [40.8886,29.1856] },
+    { id: 'kucukcekmece', district: 'Küçükçekmece', side: 'Avrupa', email: 'iletisim@kucukcekmece.bel.tr', phone: '444 4 360', whatsapp: '0530 360 43 60', website: 'https://www.kucukcekmece.bel.tr', coords: [40.9919,28.7714] },
+    { id: 'maltepe', district: 'Maltepe', side: 'Anadolu', email: 'halklailiskiler@maltepe.bel.tr', phone: '444 17 06', whatsapp: '0530 417 06 00', website: 'https://www.maltepe.bel.tr', coords: [40.9247,29.1311] },
+    { id: 'pendik', district: 'Pendik', side: 'Anadolu', email: 'iletisim@pendik.bel.tr', phone: '444 81 80', whatsapp: '0530 818 01 80', website: 'https://www.pendik.bel.tr', coords: [40.8744,29.2333] },
+    { id: 'sancaktepe', district: 'Sancaktepe', side: 'Anadolu', email: 'iletisim@sancaktepe.bel.tr', phone: '0216 622 33 33', whatsapp: '0530 622 33 33', website: 'https://www.sancaktepe.bel.tr', coords: [41.0028,29.2289] },
+    { id: 'sariyer', district: 'Sarıyer', side: 'Avrupa', email: 'iletisim@sariyer.bel.tr', phone: '444 1 722', whatsapp: '0530 722 01 72', website: 'https://www.sariyer.bel.tr', coords: [41.1667,29.05] },
+    { id: 'silivri', district: 'Silivri', side: 'Avrupa', email: 'iletisim@silivri.bel.tr', phone: '444 20 47', whatsapp: '0530 444 20 47', website: 'https://www.silivri.bel.tr', coords: [41.0736,28.2478] },
+    { id: 'sultanbeyli', district: 'Sultanbeyli', side: 'Anadolu', email: 'iletisim@sultanbeyli.bel.tr', phone: '0216 564 13 00', whatsapp: '0530 564 13 00', website: 'https://www.sultanbeyli.bel.tr', coords: [40.9667,29.2667] },
+    { id: 'sultangazi', district: 'Sultangazi', side: 'Avrupa', email: 'sultangazi@sultangazi.bel.tr', phone: '0212 459 34 34', whatsapp: '0530 459 34 34', website: 'https://www.sultangazi.bel.tr', coords: [41.1047,28.8697] },
+    { id: 'sile', district: 'Şile', side: 'Anadolu', email: 'iletisim@sile.bel.tr', phone: '444 74 53', whatsapp: '0530 474 53 00', website: 'https://www.sile.bel.tr', coords: [41.1764,29.6133] },
+    { id: 'sisli', district: 'Şişli', side: 'Avrupa', email: 'cozum@sisli.bel.tr', phone: '444 31 12', whatsapp: '0530 444 31 12', website: 'https://www.sisli.bel.tr', coords: [41.06,28.9878] },
+    { id: 'tuzla', district: 'Tuzla', side: 'Anadolu', email: 'iletisim@tuzla.bel.tr', phone: '444 09 06', whatsapp: '0530 906 00 00', website: 'https://www.tuzla.bel.tr', coords: [40.8167,29.3] },
+    { id: 'umraniye', district: 'Ümraniye', side: 'Anadolu', email: 'iletisim@umraniye.bel.tr', phone: '444 98 22', whatsapp: '0530 498 22 00', website: 'https://www.umraniye.bel.tr', coords: [41.0256,29.1172] },
+    { id: 'uskudar', district: 'Üsküdar', side: 'Anadolu', email: 'beyazmasa@uskudar.bel.tr', phone: '444 0 875', whatsapp: '0530 875 00 00', website: 'https://www.uskudar.bel.tr', coords: [41.0267,29.0156] },
+    { id: 'zeytinburnu', district: 'Zeytinburnu', side: 'Avrupa', email: 'cozum@zeytinburnu.bel.tr', phone: '444 19 84', whatsapp: '0530 198 40 00', website: 'https://www.zeytinburnu.bel.tr', coords: [40.9903,28.9039] }
+  ]
+};

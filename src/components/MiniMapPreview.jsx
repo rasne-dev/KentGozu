@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MapPin, Navigation, WifiOff } from 'lucide-react';
-import { DISTRICT_COORDINATES } from '../data/istanbulData';
 
 // Özel yüksek çözünürlüklü SVG raptiye ikonu (Vite uyumlu, kırık resim yolu sorunu yaratmaz)
 const createCustomPinIcon = () => {
@@ -24,7 +23,8 @@ const createCustomPinIcon = () => {
 export default function MiniMapPreview({
   latitude,
   longitude,
-  districtObj,
+  fallbackCenter = [41.0082, 28.9784],
+  fallbackZoom = 11,
   onPositionChange,
   isDetected = false
 }) {
@@ -47,10 +47,7 @@ export default function MiniMapPreview({
     if (!isNaN(latNum) && !isNaN(lngNum) && latNum > 0 && lngNum > 0) {
       return [latNum, lngNum];
     }
-    if (districtObj && DISTRICT_COORDINATES[districtObj.id]) {
-      return DISTRICT_COORDINATES[districtObj.id];
-    }
-    return [41.0082, 28.9784]; // İstanbul Genel Merkez
+    return fallbackCenter;
   };
 
   const hasPreciseCoords = Boolean(
@@ -98,7 +95,7 @@ export default function MiniMapPreview({
     if (!mapContainerRef.current) return;
 
     const center = getCenterCoords();
-    const initialZoom = hasPreciseCoords ? 16 : (districtObj ? 14 : 11);
+    const initialZoom = hasPreciseCoords ? 16 : fallbackZoom;
 
     const map = L.map(mapContainerRef.current, {
       center: center,
@@ -153,21 +150,21 @@ export default function MiniMapPreview({
     };
   }, []); // Sadece bileşen mount/unmount olduğunda çalışır
 
-  // İlçe değiştiğinde ve kesin koordinat yoksa ilçeye odaklan
+  // İl/ilçe değiştiğinde ve kesin koordinat yoksa o bölgeye odaklan
+  const fallbackKey = fallbackCenter.join(',');
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    if (!hasPreciseCoords && districtObj && DISTRICT_COORDINATES[districtObj.id]) {
-      const districtCoords = DISTRICT_COORDINATES[districtObj.id];
-      map.setView(districtCoords, 14, { animate: true });
+    if (!hasPreciseCoords) {
+      map.setView(fallbackCenter, fallbackZoom, { animate: true });
       if (markerRef.current) {
         map.removeLayer(markerRef.current);
         markerRef.current = null;
         setPinCoords(null);
       }
     }
-  }, [districtObj, hasPreciseCoords]);
+  }, [fallbackKey, fallbackZoom, hasPreciseCoords]);
 
   // Koordinat dışarıdan (GPS / Adres Arama / props) değiştiğinde haritayı ve iğneyi güncelle
   useEffect(() => {

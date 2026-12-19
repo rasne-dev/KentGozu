@@ -163,7 +163,7 @@ export default function App() {
         </div>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-500 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-2">
           <p>
-            İlk etap: İstanbul Büyükşehir Belediyesi, 39 İlçe Belediyesi, Karayolları 1. Bölge, İSKİ, BEDAŞ & AYEDAŞ.
+            Desteklenen iller: İstanbul, Ankara, İzmir, Bursa, Kocaeli, Sakarya, Tekirdağ ve Antalya.
           </p>
           <p>Veriler doğrudan cihazınızdan resmi kurumsal e-posta kanallarına yönlendirilir.</p>
         </div>

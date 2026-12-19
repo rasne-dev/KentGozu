@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { formatWhatsAppUrl, copyTextToClipboard, safeRemoveItem } from '../utils/helpers';
 import { openNativeOrWebMail, canUseSystemShare, shareReportContent } from '../utils/nativeBridge';
+import { getCityById } from '../data/cities';
 
 export default function MailPreviewModal({
   isOpen,
@@ -73,11 +74,13 @@ export default function MailPreviewModal({
 
   if (!isOpen) return null;
 
-  const primaryEmail = selectedEmails[0] || 'beyazmasa@ibb.gov.tr';
+  const primaryEmail = selectedEmails[0] || '';
   const ccEmails = selectedEmails.slice(1).join(',');
   const encodedCcEmails = selectedEmails.slice(1).map((e) => encodeURIComponent(e)).join(',');
 
-  const districtTitle = locationData.districtName || 'İstanbul';
+  const cityName = getCityById(locationData.cityId).name;
+  const districtTitle = locationData.districtName || cityName;
+  const placeTitle = locationData.districtName ? `${locationData.districtName} / ${cityName}` : cityName;
   const issueTitle = selectedIssue?.title || 'Kentsel Sorun / Yol Bozukluğu';
 
   const subject = `${districtTitle} - ${issueTitle} Bildirimi`;
@@ -111,7 +114,7 @@ export default function MailPreviewModal({
 - Tarih / Zaman: ${dateStr}
 
 ■ KONUM VE ADRES BİLGİLERİ:
-- İlçe: ${districtTitle} / İstanbul
+- İlçe / İl: ${placeTitle}
 - Açık Adres / Mahalle: ${locationData.fullAddress || 'Adres bilgisi harita linkindedir.'}
 - GPS Koordinatları: ${locationData.latitude && locationData.longitude ? `${locationData.latitude}, ${locationData.longitude}` : 'Belirtilmedi'}
 - Google Haritalar Konumu: ${mapLink}

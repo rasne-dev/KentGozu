@@ -18,26 +18,20 @@ import {
   Search,
   X
 } from 'lucide-react';
-import { ISTANBUL_DISTRICTS, ROAD_TYPES, findDistrictByName } from '../data/istanbulData';
-import { normalizeTurkish, composeTurkishAddress } from '../utils/helpers';
+import { CITIES, getCityById, getRoadTypes, resolveLocationFromNominatim } from '../data/cities';
+import { composeTurkishAddress, parseCoordinates } from '../utils/helpers';
 import { getDeviceLocation } from '../utils/nativeBridge';
 import MiniMapPreview from './MiniMapPreview';
 
-function resolveDistrictFromNominatim(data) {
-  const addr = data?.address || {};
-  const rawDistrict = addr.county || addr.city_district || addr.town || addr.district || addr.municipality || '';
-  let matchedDistrict = findDistrictByName(rawDistrict);
-  if (!matchedDistrict && data?.display_name) {
-    const cleanDisplay = normalizeTurkish(data.display_name);
-    const sortedByLength = [...ISTANBUL_DISTRICTS].sort((a, b) => b.district.length - a.district.length);
-    for (const d of sortedByLength) {
-      if (cleanDisplay.includes(normalizeTurkish(d.district))) {
-        matchedDistrict = d;
-        break;
-      }
-    }
-  }
-  return { matchedDistrict, rawDistrict };
+const SUPPORTED_CITY_NAMES = CITIES.map((c) => c.name).join(', ');
+
+function unsupportedCityMessage(province) {
+  return `Seçilen konum (${province}) henüz desteklenmiyor. KentGözü şu an ${SUPPORTED_CITY_NAMES} illerinde hizmet veriyor.`;
+}
+
+// Adres parçalarını seçili ilin adıyla birleştirir
+function composeAddress(parts) {
+  return composeTurkishAddress({ ...parts, cityName: getCityById(parts.cityId).name });
 }
 
 export default function LocationPicker({
@@ -62,6 +56,9 @@ export default function LocationPicker({
   const searchDebounceRef = useRef(null);
   const searchContainerRef = useRef(null);
   const skipNextSearchRef = useRef(false);
+
+  const city = getCityById(locationData.cityId);
+  const roadTypes = getRoadTypes(city);
 
   // Unmount anında askıdaki istekleri ve zamanlayıcıları iptal et
   useEffect(() => {
@@ -90,7 +87,7 @@ export default function LocationPicker({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showSearchDropdown]);
 
-  // İstanbul sınırlarına kısıtlı Forward Geocoding adres araması
+  // Seçili il sınırlarına kısıtlı Forward Geocoding adres araması
   const performAddressSearch = async (rawQuery) => {
     const trimmed = rawQuery.trim();
     if (trimmed.length < 3) {
@@ -103,6 +100,18 @@ export default function LocationPicker({
     if (searchAbortRef.current) {
       searchAbortRef.current.abort();
     }
+
+    // Google Haritalar vb. yerden kopyalanan koordinat: iğneyi doğrudan o noktaya koy
+    const coords = parseCoordinates(trimmed);
+    if (coords) {
+      setAddressSearchResults([]);
+      setAddressSearchError(null);
+      setShowSearchDropdown(false);
+      setIsSearchingAddress(false);
+      handleMapPositionChange({ latitude: coords.lat.toFixed(6), longitude: coords.lon.toFixed(6) });
+      return;
+    }
+
     const controller = new AbortController();
     searchAbortRef.current = controller;
     const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -112,7 +121,7 @@ export default function LocationPicker({
 
     try {
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=tr&viewbox=27.95,41.60,29.95,40.75&bounded=1&q=${encodeURIComponent(trimmed)}`,
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=tr&viewbox=${city.viewbox}&bounded=1&q=${encodeURIComponent(trimmed)}`,
         {
           headers: { 'Accept-Language': 'tr' },
           signal: controller.signal
@@ -128,7 +137,7 @@ export default function LocationPicker({
       setAddressSearchResults(results);
       setShowSearchDropdown(true);
       if (results.length === 0) {
-        setAddressSearchError('İstanbul sınırları içinde eşleşen adres veya sokak bulunamadı.');
+        setAddressSearchError(`${city.name} sınırları içinde eşleşen adres veya sokak bulunamadı.`);
       }
     } catch (err) {
       if (err.name !== 'AbortError') {
@@ -170,7 +179,7 @@ export default function LocationPicker({
         clearTimeout(searchDebounceRef.current);
       }
     };
-  }, [addressSearchQuery]);
+  }, [addressSearchQuery, locationData.cityId]);
 
   const handleSelectSearchResult = (item) => {
     const latNum = parseFloat(item.lat);
@@ -178,7 +187,7 @@ export default function LocationPicker({
     if (isNaN(latNum) || isNaN(lonNum)) return;
 
     const addr = item.address || {};
-    const { matchedDistrict, rawDistrict } = resolveDistrictFromNominatim(item);
+    const { matchedDistrict, rawDistrict } = resolveLocationFromNominatim(item, locationData.cityId);
     const neighbourhood = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || '';
     const road = addr.road || addr.pedestrian || addr.street || '';
     const houseNumber = addr.house_number || '';
@@ -192,7 +201,8 @@ export default function LocationPicker({
     setLocationData((prev) => {
       const currentDistrict = matchedDistrict || prev.districtObj;
       const districtName = currentDistrict ? currentDistrict.district : (rawDistrict || prev.districtName);
-      const composedAddress = composeTurkishAddress({
+      const composedAddress = composeAddress({
+        cityId: prev.cityId,
         neighbourhood,
         road,
         buildingNo: houseNumber,
@@ -247,22 +257,25 @@ export default function LocationPicker({
       if (response.ok) {
         const data = await response.json();
         const addr = data.address || {};
-        const { matchedDistrict, rawDistrict } = resolveDistrictFromNominatim(data);
+        const { matchedDistrict, rawDistrict, province, isSupported, cityId: detectedCityId } =
+          resolveLocationFromNominatim(data, locationData.cityId);
         const neighbourhood = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || '';
         const road = addr.road || addr.pedestrian || addr.street || '';
         const houseNumber = addr.house_number || '';
 
-        const province = addr.province || addr.state || addr.city || '';
-        if (province && !normalizeTurkish(province).includes('istanbul') && !matchedDistrict) {
-          setGeoError(`Seçilen konum İstanbul dışında (${province}) görünüyor. KentGözü şu anda İstanbul genelinde hizmet vermektedir. Lütfen aşağıdaki listeden İstanbul ilçenizi seçiniz.`);
+        if (province && !isSupported) {
+          setGeoError(unsupportedCityMessage(province));
         } else {
           setGeoError(null);
         }
 
         setLocationData((prev) => {
-          const currentDistrict = matchedDistrict || prev.districtObj;
+          const cityChanged = isSupported && detectedCityId !== prev.cityId;
+          const nextCityId = isSupported ? detectedCityId : prev.cityId;
+          const currentDistrict = matchedDistrict || (cityChanged ? null : prev.districtObj);
           const districtName = currentDistrict ? currentDistrict.district : (rawDistrict || prev.districtName);
-          const composedAddress = composeTurkishAddress({
+          const composedAddress = composeAddress({
+            cityId: nextCityId,
             neighbourhood,
             road,
             buildingNo: houseNumber,
@@ -272,6 +285,7 @@ export default function LocationPicker({
 
           return {
             ...prev,
+            cityId: nextCityId,
             latitude,
             longitude,
             districtObj: currentDistrict,
@@ -301,7 +315,7 @@ export default function LocationPicker({
       const updated = { ...prev, [field]: value };
       return {
         ...updated,
-        fullAddress: composeTurkishAddress(updated)
+        fullAddress: composeAddress(updated)
       };
     });
   };
@@ -356,11 +370,11 @@ export default function LocationPicker({
 
       const data = await response.json();
       const addr = data.address || {};
-      const { matchedDistrict, rawDistrict } = resolveDistrictFromNominatim(data);
+      const { matchedDistrict, rawDistrict, province, isSupported, cityId: detectedCityId } =
+        resolveLocationFromNominatim(data, locationData.cityId);
 
-      const province = addr.province || addr.state || addr.city || '';
-      if (province && !normalizeTurkish(province).includes('istanbul') && !matchedDistrict) {
-        setGeoError(`Alınan konum İstanbul dışında (${province}) görünüyor. KentGözü şu anda İstanbul genelinde hizmet vermektedir. Lütfen aşağıdaki listeden İstanbul ilçenizi seçiniz.`);
+      if (province && !isSupported) {
+        setGeoError(unsupportedCityMessage(province));
       }
 
       const neighbourhood = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || '';
@@ -368,8 +382,10 @@ export default function LocationPicker({
       const houseNumber = addr.house_number || '';
 
       setLocationData((prev) => {
+        const nextCityId = isSupported ? detectedCityId : prev.cityId;
         const districtName = matchedDistrict ? matchedDistrict.district : (rawDistrict || '');
-        const composedAddress = composeTurkishAddress({
+        const composedAddress = composeAddress({
+          cityId: nextCityId,
           neighbourhood,
           road,
           buildingNo: houseNumber,
@@ -379,6 +395,7 @@ export default function LocationPicker({
 
         return {
           ...prev,
+          cityId: nextCityId,
           latitude: Number(latitude).toFixed(6),
           longitude: Number(longitude).toFixed(6),
           districtObj: matchedDistrict || null,
@@ -410,8 +427,8 @@ export default function LocationPicker({
 
   const handleDistrictChange = (e) => {
     const districtId = e.target.value;
-    const selected = ISTANBUL_DISTRICTS.find((d) => d.id === districtId) || null;
-    
+    const selected = city.districts.find((d) => d.id === districtId) || null;
+
     setLocationData((prev) => {
       const updated = {
         ...prev,
@@ -423,15 +440,15 @@ export default function LocationPicker({
       let newFullAddress = prev.fullAddress;
 
       if (hasDetailedFields) {
-        newFullAddress = composeTurkishAddress(updated);
+        newFullAddress = composeAddress(updated);
       } else if (prev.fullAddress) {
         if (prev.districtName && prev.fullAddress.includes(prev.districtName)) {
           newFullAddress = prev.fullAddress.replace(prev.districtName, updated.districtName || '');
         } else if (!prev.districtName && updated.districtName) {
-          newFullAddress = `${prev.fullAddress}, ${updated.districtName} / İstanbul`;
+          newFullAddress = `${prev.fullAddress}, ${updated.districtName} / ${city.name}`;
         }
       } else if (updated.districtName) {
-        newFullAddress = `${updated.districtName} / İstanbul`;
+        newFullAddress = `${updated.districtName} / ${city.name}`;
       }
 
       return {
@@ -441,8 +458,38 @@ export default function LocationPicker({
     });
   };
 
+  const clearSearch = () => {
+    setAddressSearchQuery('');
+    setAddressSearchResults([]);
+    setAddressSearchError(null);
+    setShowSearchDropdown(false);
+  };
+
+  const handleCityChange = (e) => {
+    const nextCityId = e.target.value;
+    if (nextCityId === locationData.cityId) return;
+    if (reverseAbortRef.current) reverseAbortRef.current.abort();
+    setLocationData({
+      cityId: nextCityId,
+      latitude: '',
+      longitude: '',
+      districtObj: null,
+      districtName: '',
+      neighbourhood: '',
+      road: '',
+      buildingNo: '',
+      landmark: '',
+      fullAddress: '',
+      isDetected: false
+    });
+    setShowMap(false);
+    setGeoError(null);
+    clearSearch();
+  };
+
   const handleResetLocation = () => {
     setLocationData({
+      cityId: locationData.cityId,
       latitude: '',
       longitude: '',
       districtObj: null,
@@ -481,7 +528,7 @@ export default function LocationPicker({
               Adım 2: Konum ve Yol Yetki Alanı
             </label>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Doğru yetkili kurum (İlçe Belediyesi, İBB veya Karayolları) konum ve yol tipine göre belirlenir.
+              Doğru yetkili kurum (İlçe Belediyesi, {city.metro.abbr} veya Karayolları) konum ve yol tipine göre belirlenir.
             </p>
           </div>
         </div>
@@ -547,8 +594,8 @@ export default function LocationPicker({
               aria-expanded={showSearchDropdown && (addressSearchResults.length > 0 || Boolean(addressSearchError))}
               aria-controls="location-search-results"
               aria-autocomplete="list"
-              aria-label="İstanbul içinde sokak, mahalle veya adres ara"
-              placeholder="Sokak, mahalle veya cadde ara (örn: Bağdat Caddesi Kadıköy)..."
+              aria-label={`${city.name} içinde sokak, mahalle veya adres ara`}
+              placeholder={`${city.name} içinde adres ara veya koordinat yapıştır...`}
               value={addressSearchQuery}
               onChange={(e) => setAddressSearchQuery(e.target.value)}
               onFocus={() => {
@@ -571,12 +618,7 @@ export default function LocationPicker({
               <button
                 type="button"
                 aria-label="Adres aramasını temizle"
-                onClick={() => {
-                  setAddressSearchQuery('');
-                  setAddressSearchResults([]);
-                  setAddressSearchError(null);
-                  setShowSearchDropdown(false);
-                }}
+                onClick={clearSearch}
                 className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-2 top-1.5 cursor-pointer rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <X className="w-4 h-4" />
@@ -617,7 +659,7 @@ export default function LocationPicker({
               </div>
             ) : (
               addressSearchResults.map((item) => {
-                const { matchedDistrict } = resolveDistrictFromNominatim(item);
+                const { matchedDistrict } = resolveLocationFromNominatim(item, locationData.cityId);
                 const shortLabel = item.name || item.address?.road || item.display_name?.split(',')[0] || 'Konum';
                 return (
                   <button
@@ -701,7 +743,8 @@ export default function LocationPicker({
         <MiniMapPreview
           latitude={locationData.latitude}
           longitude={locationData.longitude}
-          districtObj={locationData.districtObj}
+          fallbackCenter={locationData.districtObj?.coords || city.center}
+          fallbackZoom={locationData.districtObj ? 14 : 11}
           onPositionChange={handleMapPositionChange}
           isDetected={locationData.isDetected}
         />
@@ -717,41 +760,57 @@ export default function LocationPicker({
 
       {/* Ana Adres ve İlçe Satırı */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        {/* İlçe Seçimi */}
-        <div>
-          <label htmlFor="location-district-select" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-            İlçe (İstanbul): {roadType !== 'highway' ? (
-              <span className="text-red-500">*</span>
-            ) : (
-              <span className="text-slate-400 font-normal text-[11px] ml-1">(Otoyollar için opsiyonel)</span>
-            )}
-          </label>
-          <select
-            id="location-district-select"
-            value={locationData.districtObj?.id || ''}
-            onChange={handleDistrictChange}
-            className={`w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-100 ${
-              isInvalid && !locationData.districtObj 
-                ? 'border-red-500 ring-1 ring-red-500' 
-                : 'border-slate-200 dark:border-slate-700 focus:border-blue-500'
-            }`}
-          >
-            <option value="">-- İlçe Seçiniz --</option>
-            <optgroup label="Avrupa Yakası">
-              {ISTANBUL_DISTRICTS.filter((d) => d.side === 'Avrupa').map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.district} Belediyesi
-                </option>
+        {/* İl ve İlçe Seçimi */}
+        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
+          <div>
+            <label htmlFor="location-city-select" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              İl:
+            </label>
+            <select
+              id="location-city-select"
+              value={city.id}
+              onChange={handleCityChange}
+              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-800 dark:text-slate-100"
+            >
+              {CITIES.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
               ))}
-            </optgroup>
-            <optgroup label="Anadolu Yakası">
-              {ISTANBUL_DISTRICTS.filter((d) => d.side === 'Anadolu').map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.district} Belediyesi
-                </option>
-              ))}
-            </optgroup>
-          </select>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="location-district-select" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              İlçe: {roadType !== 'highway' ? (
+                <span className="text-red-500">*</span>
+              ) : (
+                <span className="text-slate-400 font-normal text-[11px] ml-1">(Otoyolda opsiyonel)</span>
+              )}
+            </label>
+            <select
+              id="location-district-select"
+              value={locationData.districtObj?.id || ''}
+              onChange={handleDistrictChange}
+              className={`w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-slate-100 ${
+                isInvalid && !locationData.districtObj
+                  ? 'border-red-500 ring-1 ring-red-500'
+                  : 'border-slate-200 dark:border-slate-700 focus:border-blue-500'
+              }`}
+            >
+              <option value="">-- İlçe Seçiniz --</option>
+              {city.sides ? (
+                city.sides.map((side) => (
+                  <optgroup key={side.id} label={side.label}>
+                    {city.districts.filter((d) => d.side === side.id).map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </optgroup>
+                ))
+              ) : (
+                city.districts.map((d) => (
+                  <option key={d.id} value={d.id}>{d.name}</option>
+                ))
+              )}
+            </select>
+          </div>
         </div>
 
         {/* Açık Adres / Mahalle / Cadde */}
@@ -861,7 +920,7 @@ export default function LocationPicker({
           Yol Konumu / Sorumluluk Tipi:
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-          {ROAD_TYPES.map((type) => {
+          {roadTypes.map((type) => {
             const isSelected = roadType === type.id;
             return (
               <button

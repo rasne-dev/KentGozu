@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Send, 
   Sparkles, 
@@ -18,7 +18,7 @@ import IssueSelector from './IssueSelector';
 import LocationPicker from './LocationPicker';
 import AuthoritySelector from './AuthoritySelector';
 import MailPreviewModal from './MailPreviewModal';
-import { determineResponsibleAuthorities, ISTANBUL_DISTRICTS } from '../data/istanbulData';
+import { determineResponsibleAuthorities, getCityById, getDistrict, DEFAULT_CITY_ID } from '../data/cities';
 import { ISSUE_TYPES } from '../data/issueTypes';
 import { scrollToElement, safeGetItem, safeSetItem, safeRemoveItem } from '../utils/helpers';
 
@@ -27,20 +27,14 @@ export default function ReportForm({ preselectedDistrict }) {
   const isMock = urlParams?.get('mock') === '1';
   const isPreview = urlParams?.get('preview') === '1';
 
-  const kadikoyDistrict = ISTANBUL_DISTRICTS.find((d) => d.id === 'kadikoy') || {
-    id: 'kadikoy',
-    name: 'Kadıköy Belediyesi',
-    district: 'Kadıköy',
-    side: 'Anadolu',
-    email: 'iletisim@kadikoy.bel.tr',
-    phone: '444 55 22',
-    whatsapp: '0533 155 55 22',
-    website: 'https://www.kadikoy.bel.tr'
-  };
+  const kadikoyDistrict = getDistrict('istanbul', 'kadikoy');
+  const initialCityId = preselectedDistrict?.cityId
+    || (isMock ? 'istanbul' : getCityById(safeGetItem('kentgozu-city', DEFAULT_CITY_ID)).id);
 
   // Form durumları
   const [selectedIssue, setSelectedIssue] = useState(isMock ? ISSUE_TYPES[0] : null);
   const [locationData, setLocationData] = useState({
+    cityId: initialCityId,
     latitude: isMock ? '40.9632' : '',
     longitude: isMock ? '29.0768' : '',
     districtObj: preselectedDistrict || (isMock ? kadikoyDistrict : null),
@@ -64,6 +58,7 @@ export default function ReportForm({ preselectedDistrict }) {
   // Dinamik yetkililer
   const [authorities, setAuthorities] = useState([]);
   const [selectedEmails, setSelectedEmails] = useState([]);
+  const authorityListKeyRef = useRef('');
 
   // Validasyon hata mesajı ve aktif hata adımı
   const [validationError, setValidationError] = useState(null);
@@ -112,8 +107,10 @@ export default function ReportForm({ preselectedDistrict }) {
     }
     if (draftAlert.locationData) {
       const loc = draftAlert.locationData;
-      const matchedDist = loc.districtId ? ISTANBUL_DISTRICTS.find((d) => d.id === loc.districtId) : null;
+      const cityId = getCityById(loc.cityId || DEFAULT_CITY_ID).id;
+      const matchedDist = getDistrict(cityId, loc.districtId);
       setLocationData({
+        cityId,
         latitude: loc.latitude || '',
         longitude: loc.longitude || '',
         districtObj: matchedDist,
@@ -161,6 +158,7 @@ export default function ReportForm({ preselectedDistrict }) {
       const draft = {
         issueId: selectedIssue?.id || null,
         locationData: {
+          cityId: locationData.cityId,
           latitude: locationData.latitude,
           longitude: locationData.longitude,
           districtId: locationData.districtObj?.id || null,
@@ -189,6 +187,7 @@ export default function ReportForm({ preselectedDistrict }) {
         const isDifferentDistrict = prev.districtObj && prev.districtObj.id !== preselectedDistrict.id;
         if (isDifferentDistrict) {
           return {
+            cityId: preselectedDistrict.cityId,
             latitude: '',
             longitude: '',
             districtObj: preselectedDistrict,
@@ -197,15 +196,16 @@ export default function ReportForm({ preselectedDistrict }) {
             road: '',
             buildingNo: '',
             landmark: '',
-            fullAddress: `${preselectedDistrict.district} / İstanbul`,
+            fullAddress: `${preselectedDistrict.district} / ${getCityById(preselectedDistrict.cityId).name}`,
             isDetected: false
           };
         }
         return {
           ...prev,
+          cityId: preselectedDistrict.cityId,
           districtObj: preselectedDistrict,
           districtName: preselectedDistrict.district,
-          fullAddress: prev.fullAddress || `${preselectedDistrict.district} / İstanbul`
+          fullAddress: prev.fullAddress || `${preselectedDistrict.district} / ${getCityById(preselectedDistrict.cityId).name}`
         };
       });
       clearValidation();
@@ -214,19 +214,31 @@ export default function ReportForm({ preselectedDistrict }) {
 
   useEffect(() => {
     const list = determineResponsibleAuthorities({
+      cityId: locationData.cityId,
       districtObj: locationData.districtObj,
       roadType,
       issueTypeId: selectedIssue?.id || ''
     });
 
     setAuthorities(list);
+    // Kurum listesi değiştiğinde e-postası olan tüm kurumlar varsayılan olarak seçilir:
+    // asıl yetkili "Kime", diğerleri "Bilgi (CC)". Liste aynı kalırsa kullanıcının seçimi korunur.
+    const newEmails = list.map((a) => a.email).filter(Boolean);
+    const listKey = newEmails.join('|');
+    const sameList = authorityListKeyRef.current === listKey;
+    authorityListKeyRef.current = listKey;
     setSelectedEmails((prevSelected) => {
-      const newEmails = list.map((a) => a.email);
-      if (!prevSelected || prevSelected.length === 0) return newEmails;
-      const retained = prevSelected.filter((email) => newEmails.includes(email));
-      return retained.length > 0 ? retained : newEmails;
+      if (sameList && prevSelected.length > 0) {
+        return newEmails.filter((email) => prevSelected.includes(email));
+      }
+      return newEmails;
     });
-  }, [locationData.districtObj, roadType, selectedIssue]);
+  }, [locationData.cityId, locationData.districtObj, roadType, selectedIssue]);
+
+  // Son seçilen ili bir sonraki ziyaret için hatırla
+  useEffect(() => {
+    if (!isMock && locationData.cityId) safeSetItem('kentgozu-city', locationData.cityId);
+  }, [locationData.cityId, isMock]);
 
   const handleSelectIssue = (issue) => {
     setSelectedIssue(issue);
@@ -241,15 +253,18 @@ export default function ReportForm({ preselectedDistrict }) {
     }
   };
 
+  // Seçim sırası her zaman kurum listesinin sırasını izler; böylece asıl yetkili "Kime" alanında kalır
+  const orderByAuthorities = (emails) =>
+    authorities.map((a) => a.email).filter((e) => e && emails.includes(e));
+
   const toggleEmailSelection = (email) => {
     clearValidation();
     setSelectedEmails((prev) => {
       if (prev.includes(email)) {
         if (prev.length === 1) return prev;
         return prev.filter((e) => e !== email);
-      } else {
-        return [...prev, email];
       }
+      return orderByAuthorities([...prev, email]);
     });
   };
 
@@ -272,7 +287,9 @@ export default function ReportForm({ preselectedDistrict }) {
     }
 
     if (selectedEmails.length === 0) {
-      setValidationError('Lütfen en az bir yetkili kurum e-posta adresi seçiniz (Adım 4).');
+      setValidationError(authorities.some((a) => a.email)
+        ? 'Lütfen en az bir yetkili kurum e-posta adresi seçiniz (Adım 4).'
+        : 'Bu kurumlar için e-posta adresi bulunmuyor. Adım 4\'teki telefon numaralarından ulaşabilir veya ilçe seçerek ilçe belediyesini ekleyebilirsiniz.');
       setValidationStep(4);
       scrollToElement('step-authority-selector');
       return;
@@ -322,7 +339,7 @@ export default function ReportForm({ preselectedDistrict }) {
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             Yoldaki bir çukur, kırık mazgal, yanmayan sokak lambası veya kaldırım çökmesi ile mi karşılaştınız?
-            Sorunu ve konumu seçin; KentGözü yetkili kurumu (39 İlçe Belediyesi, İBB, İSKİ, BEDAŞ/AYEDAŞ veya KGM) eşleştirip mevzuata uygun resmi başvuru taslağınızı hazırlasın.
+            Sorunu ve konumu seçin; KentGözü yetkili kurumu (ilçe belediyesi, büyükşehir belediyesi, su idaresi, elektrik dağıtım şirketi veya Karayolları) eşleştirip mevzuata uygun resmi başvuru taslağınızı hazırlasın.
           </p>
         </div>
       </div>

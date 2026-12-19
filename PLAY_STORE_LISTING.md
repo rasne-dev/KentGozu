@@ -37,13 +37,13 @@ KentGözü - Kentsel Bildirim
 ```html
 Şehrinizdeki yol çukurlarını, kırık kaldırımları veya sokak lambası arızalarını kime bildireceğinizi düşünmeyin!
 <br><br>
-KentGözü; İstanbul genelindeki kentsel aksaklıkları tespit edip saniyeler içinde yetkili kamu kurumuna resmi başvuru yapmanızı sağlayan bağımsız ve açık kaynaklı bir sivil katılım platformudur.
+KentGözü; İstanbul, Ankara, İzmir, Bursa, Kocaeli, Sakarya, Tekirdağ ve Antalya'daki kentsel aksaklıkları tespit edip saniyeler içinde yetkili kamu kurumuna resmi başvuru yapmanızı sağlayan bağımsız ve açık kaynaklı bir sivil katılım platformudur.
 <br><br>
 <b>🎯 BELEDİYE İLETİŞİM BİLGİSİ ARAMAYA SON</b>
 <br>
 Sokağınızdaki bir çukuru bildirmek için belediye web sitelerinde iletişim adresi veya e-posta aramakla vakit kaybetmeyin.
 <br><br>
-KentGözü; bulunduğunuz konuma ve sorunun kategorisine göre doğru muhatabı (39 İlçe Belediyesi, İBB, Karayolları, İSKİ, BEDAŞ/AYEDAŞ) saniyeler içinde otomatik olarak eşleştirir.
+KentGözü; bulunduğunuz konuma ve sorunun kategorisine göre doğru muhatabı (ilçe ve büyükşehir belediyeleri, Karayolları, su idaresi, elektrik dağıtım şirketi) saniyeler içinde otomatik olarak eşleştirir.
 <br><br>
 <b>✉️ TEK TIKLA HAZIR RESMİ E-POSTA TASLAĞI</b>
 <br>
@@ -59,13 +59,13 @@ Başvurunuz doğrudan ilgili kamu kurumunun resmi kurumsal e-posta adresine ilet
 <br><br>
 <b>🌟 ÖNE ÇIKAN ÖZELLİKLER:</b>
 <br>
-• Akıllı Yetkili Eşleme: Ara sokaklar ilçe belediyelerine, ana caddeler İBB'ye, otoyollar Karayolları'na, su İSKİ'ye, aydınlatma BEDAŞ veya AYEDAŞ'a otomatik yönlendirilir.
+• Akıllı Yetkili Eşleme: Ara sokaklar ilçe belediyelerine, ana caddeler büyükşehir belediyesine, otoyollar Karayolları'na, su ve kanalizasyon ilin su idaresine, aydınlatma bölgenin elektrik dağıtım şirketine otomatik yönlendirilir. Asıl yetkili kurum alıcı, diğerleri bilgi (CC) olarak eklenir.
 <br><br>
 • GPS ve Harita Desteği: Bulunduğunuz yeri anında tespit edin veya harita üzerinden nokta atışı adres belirleyin.
 <br><br>
 • Fotoğraflı Kanıt: Sorunun fotoğrafını galerinizden seçin veya kameranızla çekip başvuruya ekleyin.
 <br><br>
-• İstanbul Kurum Rehberi: 39 ilçe belediyesi ve tüm altyapı kurumlarının güncel iletişim, adres ve santral bilgilerine tek dokunuşla ulaşın.
+• Kurum Rehberi: 8 büyükşehirdeki 169 ilçe belediyesi ve altyapı kurumlarının güncel iletişim, adres ve santral bilgilerine tek dokunuşla ulaşın.
 <br><br>
 • İnteraktif Kullanım Rehberi (Nasıl Çalışır?): Uygulamanın amacını ve adımlarını anlatan rehber turu.
 <br><br>
@@ -97,7 +97,7 @@ Fotoğraflarınız, konumunuz veya iletişim bilgileriniz hiçbir merkezi sunucu
 <br><br>
 <b>🏛️ RESMİ KURUM VE TEMSİL FERAGATNAMESİ:</b>
 <br>
-Bu uygulama herhangi bir resmi kamu kurumunu, bakanlığı, valiliği, İstanbul Büyükşehir Belediyesi'ni veya ilçe belediyelerini TEMSİL ETMEMEKTEDİR ve resmi bir devlet uygulaması değildir.
+Bu uygulama herhangi bir resmi kamu kurumunu, bakanlığı, valiliği, büyükşehir belediyelerini veya ilçe belediyelerini TEMSİL ETMEMEKTEDİR ve resmi bir devlet uygulaması değildir.
 <br><br>
 Uygulama; vatandaşların Anayasa'nın 74. Maddesi ve 3071 Sayılı Dilekçe Hakkının Kullanılmasına Dair Kanun kapsamındaki anayasal haklarını kullanarak, kamuya açık resmi kurumsal e-posta adreslerine kentsel aksaklık bildirim dilekçesi hazırlamasını kolaylaştıran bağımsız bir sivil katılım aracıdır.
 <br><br>
@@ -105,13 +105,9 @@ Resmi kurum kaynakları ve mevzuat:
 <br>
 • T.C. Mevzuat Bilgi Sistemi: https://www.mevzuat.gov.tr
 <br>
-• İstanbul Büyükşehir Belediyesi: https://www.ibb.istanbul
-<br>
 • Karayolları Genel Müdürlüğü: https://www.kgm.gov.tr
 <br>
-• İSKİ Genel Müdürlüğü: https://www.iski.istanbul
-<br>
-• BEDAŞ: https://www.bedas.com.tr | AYEDAŞ: https://www.ayedas.com.tr
+• Desteklenen illerin büyükşehir belediyeleri, su idareleri, elektrik dağıtım şirketleri ve ilçe belediyelerinin resmi internet siteleri (.bel.tr, .gov.tr)
 ```
 
 ---
@@ -122,14 +118,14 @@ Resmi kurum kaynakları ve mevzuat:
 ```text
 Şehrinizdeki yol çukurlarını, kırık kaldırımları veya sokak lambası arızalarını kime bildireceğinizi düşünmeyin!
 
-KentGözü; İstanbul genelindeki kentsel aksaklıkları tespit edip saniyeler içinde yetkili kamu kurumuna resmi başvuru yapmanızı sağlayan bağımsız ve açık kaynaklı bir sivil katılım platformudur.
+KentGözü; İstanbul, Ankara, İzmir, Bursa, Kocaeli, Sakarya, Tekirdağ ve Antalya'daki kentsel aksaklıkları tespit edip saniyeler içinde yetkili kamu kurumuna resmi başvuru yapmanızı sağlayan bağımsız ve açık kaynaklı bir sivil katılım platformudur.
 
 
 🎯 BELEDİYE İLETİŞİM BİLGİSİ ARAMAYA SON
 
 Sokağınızdaki bir çukuru bildirmek için belediye web sitelerinde iletişim adresi veya e-posta aramakla vakit kaybetmeyin.
 
-KentGözü; bulunduğunuz konuma ve sorunun kategorisine göre doğru muhatabı (39 İlçe Belediyesi, İBB, Karayolları, İSKİ, BEDAŞ/AYEDAŞ) saniyeler içinde otomatik olarak eşleştirir.
+KentGözü; bulunduğunuz konuma ve sorunun kategorisine göre doğru muhatabı (ilçe ve büyükşehir belediyeleri, Karayolları, su idaresi, elektrik dağıtım şirketi) saniyeler içinde otomatik olarak eşleştirir.
 
 
 ✉️ TEK TIKLA HAZIR RESMİ E-POSTA TASLAĞI
@@ -148,13 +144,13 @@ Başvurunuz doğrudan ilgili kamu kurumunun resmi kurumsal e-posta adresine ilet
 
 🌟 ÖNE ÇIKAN ÖZELLİKLER:
 
-• Akıllı Yetkili Eşleme: Ara sokaklar ilçe belediyelerine, ana caddeler İBB'ye, otoyollar Karayolları'na, su İSKİ'ye, aydınlatma BEDAŞ veya AYEDAŞ'a otomatik yönlendirilir.
+• Akıllı Yetkili Eşleme: Ara sokaklar ilçe belediyelerine, ana caddeler büyükşehir belediyesine, otoyollar Karayolları'na, su ve kanalizasyon ilin su idaresine, aydınlatma bölgenin elektrik dağıtım şirketine otomatik yönlendirilir. Asıl yetkili kurum alıcı, diğerleri bilgi (CC) olarak eklenir.
 
 • GPS ve Harita Desteği: Bulunduğunuz yeri anında tespit edin veya harita üzerinden nokta atışı adres belirleyin.
 
 • Fotoğraflı Kanıt: Sorunun fotoğrafını galerinizden seçin veya kameranızla çekip başvuruya ekleyin.
 
-• İstanbul Kurum Rehberi: 39 ilçe belediyesi ve tüm altyapı kurumlarının güncel iletişim, adres ve santral bilgilerine tek dokunuşla ulaşın.
+• Kurum Rehberi: 8 büyükşehirdeki 169 ilçe belediyesi ve altyapı kurumlarının güncel iletişim, adres ve santral bilgilerine tek dokunuşla ulaşın.
 
 • İnteraktif Kullanım Rehberi (Nasıl Çalışır?): Uygulamanın amacını ve adımlarını anlatan rehber turu.
 
@@ -189,16 +185,14 @@ Fotoğraflarınız, konumunuz veya iletişim bilgileriniz hiçbir merkezi sunucu
 
 🏛️ RESMİ KURUM VE TEMSİL FERAGATNAMESİ:
 
-Bu uygulama herhangi bir resmi kamu kurumunu, bakanlığı, valiliği, İstanbul Büyükşehir Belediyesi'ni veya ilçe belediyelerini TEMSİL ETMEMEKTEDİR ve resmi bir devlet uygulaması değildir.
+Bu uygulama herhangi bir resmi kamu kurumunu, bakanlığı, valiliği, büyükşehir belediyelerini veya ilçe belediyelerini TEMSİL ETMEMEKTEDİR ve resmi bir devlet uygulaması değildir.
 
 Uygulama; vatandaşların Anayasa'nın 74. Maddesi ve 3071 Sayılı Dilekçe Hakkının Kullanılmasına Dair Kanun kapsamındaki anayasal haklarını kullanarak, kamuya açık resmi kurumsal e-posta adreslerine kentsel aksaklık bildirim dilekçesi hazırlamasını kolaylaştıran bağımsız bir sivil katılım aracıdır.
 
 Resmi kurum kaynakları ve mevzuat:
 • T.C. Mevzuat Bilgi Sistemi: https://www.mevzuat.gov.tr
-• İstanbul Büyükşehir Belediyesi: https://www.ibb.istanbul
 • Karayolları Genel Müdürlüğü: https://www.kgm.gov.tr
-• İSKİ Genel Müdürlüğü: https://www.iski.istanbul
-• BEDAŞ: https://www.bedas.com.tr | AYEDAŞ: https://www.ayedas.com.tr
+• Desteklenen illerin büyükşehir belediyeleri, su idareleri, elektrik dağıtım şirketleri ve ilçe belediyelerinin resmi internet siteleri (.bel.tr, .gov.tr)
 ```
 
 ---

@@ -93,6 +93,14 @@ export default function LegalNoticeModal({ isOpen, onClose }) {
               Gönderilen iletilerdeki ifadelerin doğruluğu ve hukuki sorumluluğu gönderen vatandaşa aittir. Kasıtlı asılsız ihbar veya hakaret niteliğindeki bildirimler yasal yaptırıma tabi olabilir.
             </p>
           </div>
+
+          {/* Bilgilerin doğruluğu */}
+          <div className="space-y-1 text-slate-500 dark:text-slate-400">
+            <p className="font-semibold text-slate-700 dark:text-slate-300">İletişim Bilgileri ve Kurum Eşleştirmesi:</p>
+            <p>
+              Kurumların e-posta, telefon ve web adresleri kamuya açık kaynaklardan derlenmiştir. Kurumlar bu bilgileri değiştirebileceği için güncel veya eksiksiz olduğu garanti edilmez. Yetkili kurum, seçtiğiniz konum ve yol tipine göre genel kurallarla önerilir; yetki alanı yerel düzenlemelere göre farklı olabilir. Göndermeden önce alıcıları kontrol etmenizi, emin olmadığınız durumda kurumun resmi sitesinden teyit etmenizi öneririz.
+            </p>
+          </div>
         </div>
 
         <div className="bg-slate-50 dark:bg-slate-900 px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">

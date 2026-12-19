@@ -159,7 +159,8 @@ export function composeTurkishAddress({
   road = '',
   buildingNo = '',
   landmark = '',
-  districtName = ''
+  districtName = '',
+  cityName = 'İstanbul'
 }) {
   const cleanBuilding = buildingNo
     ? (/^\s*no\s*:/i.test(buildingNo) ? buildingNo.trim() : `No: ${buildingNo.trim()}`)
@@ -169,8 +170,23 @@ export function composeTurkishAddress({
     road?.trim(),
     cleanBuilding,
     landmark?.trim() ? `(${landmark.trim()})` : '',
-    districtName?.trim() ? `${districtName.trim()} / İstanbul` : 'İstanbul'
+    districtName?.trim() ? `${districtName.trim()} / ${cityName}` : cityName
   ].filter(Boolean);
 
   return parts.join(', ');
 }
+
+/**
+ * "41.0112210, 28.8439018", "41,0112210, 28,8439018" veya "41.01 28.84" gibi
+ * enlem/boylam metnini çözer. Ondalık ayırıcı nokta ya da virgül olabilir.
+ * Yazım sırasında yarım değerle iğnenin zıplamaması için her iki sayıda en az 2 ondalık basamak aranır.
+ * Geçerli koordinat değilse null döner.
+ */
+export const parseCoordinates = (text) => {
+  const match = String(text || '').trim().match(/^(-?\d{1,3}[.,]\d{2,})\s*[,;\s]\s*(-?\d{1,3}[.,]\d{2,})$/);
+  if (!match) return null;
+  const lat = parseFloat(match[1].replace(',', '.'));
+  const lon = parseFloat(match[2].replace(',', '.'));
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon };
+};
