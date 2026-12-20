@@ -32,7 +32,7 @@ if errorlevel 1 (
 
 echo [3/4] Android APK ve AAB derleniyor...
 pushd android
-call gradlew.bat assembleRelease bundleRelease >> "%LOG_FILE%" 2>&1
+call .\gradlew.bat assembleRelease bundleRelease >> "%LOG_FILE%" 2>&1
 if errorlevel 1 (
     popd
     echo [HATA] Android Gradle derlemesi basarisiz oldu. Son log satirlari:
@@ -56,6 +56,16 @@ if exist "android\app\build\outputs\bundle\release\app-release.aab" (
 ) else (
     echo [HATA] AAB cikti dosyasi bulunamadi.
     exit /b 1
+)
+
+echo [5/5] Google Drive yedegi aliniyor (AAB + agents.md + yedek_notu.txt)...
+if /i "%~2"=="--no-backup" (
+    echo       Yedek atlandi ^(--no-backup^).
+) else (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\drive-backup.ps1" -Version "%VERSION%"
+    if errorlevel 1 (
+        echo [UYARI] Drive yedegi alinamadi. Google Drive acik ve oturum acik mi kontrol edin.
+    )
 )
 
 if exist "%LOG_FILE%" del /f /q "%LOG_FILE%" > nul 2>&1
