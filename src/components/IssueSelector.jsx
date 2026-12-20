@@ -237,13 +237,16 @@ export default function IssueSelector({ selectedIssue, onSelectIssue, isInvalid 
                   >
                     <IconComponent className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                   </div>
-                  <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md truncate max-w-[85px] sm:max-w-none ${
-                    isSelected 
-                      ? 'bg-blue-100 dark:bg-blue-900/80 text-blue-800 dark:text-blue-200 font-semibold' 
-                      : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                  }`}>
-                    {issue.badge}
-                  </span>
+                  {/* Seçiliyken rozet yerine tik gösterilir; ikisi dar ekranda üst üste binmesin */}
+                  {isSelected ? (
+                    <span className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center text-white shrink-0" aria-hidden="true">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md truncate min-w-0 max-w-[85px] sm:max-w-none bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                      {issue.badge}
+                    </span>
+                  )}
                 </div>
 
                 <div>
@@ -252,11 +255,6 @@ export default function IssueSelector({ selectedIssue, onSelectIssue, isInvalid 
                   </h4>
                 </div>
 
-                {isSelected && (
-                  <div className="absolute top-2 right-2 w-4 h-4 bg-blue-600 rounded-full flex items-center justify-center text-white">
-                    <Check className="w-3 h-3 stroke-[3]" />
-                  </div>
-                )}
               </button>
             );
           })}

@@ -16,6 +16,7 @@ import {
   FileCheck,
   Scale
 } from 'lucide-react';
+import useBackToClose from '../utils/useBackToClose';
 import { safeSetItem } from '../utils/helpers';
 
 const ONBOARDING_STEPS = [
@@ -187,6 +188,8 @@ export default function OnboardingModal({ isOpen, onClose }) {
     }
   }, [isOpen]);
 
+  useBackToClose(isOpen, handleComplete);
+
   // Keyboard navigation (Escape, ArrowLeft, ArrowRight)
   useEffect(() => {
     if (!isOpen) return;
@@ -236,7 +239,7 @@ export default function OnboardingModal({ isOpen, onClose }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) handleComplete();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200 cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 safe-overlay bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200 cursor-pointer"
     >
       <div
         onClick={(e) => e.stopPropagation()}

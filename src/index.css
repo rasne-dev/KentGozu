@@ -32,3 +32,23 @@
     overflow-x: hidden;
   }
 }
+
+/* Android 15+ uygulamayı durum/gezinme çubuğunun altına uzatır (edge-to-edge).
+   Yeni WebView'lar env() ile, eskileri Capacitor'ın enjekte ettiği --safe-area-inset-* ile değer verir. */
+:root {
+  --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+}
+.safe-top {
+  padding-top: var(--sat);
+}
+.safe-bottom {
+  padding-bottom: var(--sab);
+}
+.safe-overlay {
+  padding-top: calc(var(--sat) + 0.75rem);
+  padding-bottom: calc(var(--sab) + 0.75rem);
+}
+.safe-bottom-offset {
+  bottom: calc(var(--sab) + 1rem);
+}

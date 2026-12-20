@@ -59,6 +59,8 @@ export default function ReportForm({ preselectedDistrict }) {
   const [authorities, setAuthorities] = useState([]);
   const [selectedEmails, setSelectedEmails] = useState([]);
   const authorityListKeyRef = useRef('');
+  // Gönderilen bildirimin içeriği; form değişmedikçe tekrar taslak olarak saklanmaz
+  const sentDraftKeyRef = useRef(null);
 
   // Validasyon hata mesajı ve aktif hata adımı
   const [validationError, setValidationError] = useState(null);
@@ -138,6 +140,26 @@ export default function ReportForm({ preselectedDistrict }) {
     setDraftAlert(null);
   };
 
+  // Taslakta saklanan form içeriği (zaman damgası hariç)
+  const buildDraftContent = () => ({
+    issueId: selectedIssue?.id || null,
+    locationData: {
+      cityId: locationData.cityId,
+      latitude: locationData.latitude,
+      longitude: locationData.longitude,
+      districtId: locationData.districtObj?.id || null,
+      districtName: locationData.districtName,
+      neighbourhood: locationData.neighbourhood,
+      road: locationData.road,
+      buildingNo: locationData.buildingNo,
+      landmark: locationData.landmark,
+      fullAddress: locationData.fullAddress,
+      isDetected: locationData.isDetected
+    },
+    roadType,
+    userNote
+  });
+
   // Form doldurulurken taslağı yerel hafızaya kaydet (Gönder/kopyala modalı açılmadığı sürece)
   useEffect(() => {
     if (isMock || isModalOpen || draftAlert) return;
@@ -154,27 +176,12 @@ export default function ReportForm({ preselectedDistrict }) {
       return;
     }
 
+    const draftContent = buildDraftContent();
+    const draftKey = JSON.stringify(draftContent);
+    if (sentDraftKeyRef.current === draftKey) return;
+
     const timer = setTimeout(() => {
-      const draft = {
-        issueId: selectedIssue?.id || null,
-        locationData: {
-          cityId: locationData.cityId,
-          latitude: locationData.latitude,
-          longitude: locationData.longitude,
-          districtId: locationData.districtObj?.id || null,
-          districtName: locationData.districtName,
-          neighbourhood: locationData.neighbourhood,
-          road: locationData.road,
-          buildingNo: locationData.buildingNo,
-          landmark: locationData.landmark,
-          fullAddress: locationData.fullAddress,
-          isDetected: locationData.isDetected
-        },
-        roadType,
-        userNote,
-        timestamp: Date.now()
-      };
-      safeSetItem('kentgozu-draft-report', JSON.stringify(draft));
+      safeSetItem('kentgozu-draft-report', JSON.stringify({ ...draftContent, timestamp: Date.now() }));
     }, 600);
 
     return () => clearTimeout(timer);
@@ -268,6 +275,11 @@ export default function ReportForm({ preselectedDistrict }) {
     });
   };
 
+  const handleReportSent = () => {
+    safeRemoveItem('kentgozu-draft-report');
+    sentDraftKeyRef.current = JSON.stringify(buildDraftContent());
+  };
+
   const handleOpenPreview = (e) => {
     e.preventDefault();
     clearValidation();
@@ -289,7 +301,7 @@ export default function ReportForm({ preselectedDistrict }) {
     if (selectedEmails.length === 0) {
       setValidationError(authorities.some((a) => a.email)
         ? 'Lütfen en az bir yetkili kurum e-posta adresi seçiniz (Adım 4).'
-        : 'Bu kurumlar için e-posta adresi bulunmuyor. Adım 4\'teki telefon numaralarından ulaşabilir veya ilçe seçerek ilçe belediyesini ekleyebilirsiniz.');
+        : 'Bu kurumlar e-posta adresi yayımlamıyor. Adım 4\'teki "Resmi siteden başvur" bağlantısını kullanabilir veya ilçe seçerek ilçe belediyesini ekleyebilirsiniz.');
       setValidationStep(4);
       scrollToElement('step-authority-selector');
       return;
@@ -302,8 +314,11 @@ export default function ReportForm({ preselectedDistrict }) {
       return;
     }
 
-    // Gönder/kopyala aşamasına geçildiğinde taslak tamamlanmış kabul edilir ve yerel hafızadan temizlenir
-    safeRemoveItem('kentgozu-draft-report');
+    if (!isMock) {
+      safeSetItem('kentgozu-draft-report', JSON.stringify({ ...buildDraftContent(), timestamp: Date.now() }));
+    }
+    // Taslak burada silinmez: kullanıcı e-posta uygulamasına geçerken Android uygulamayı kapatırsa
+    // form kaybolmasın. Taslak ancak gönder/kopyala/paylaş kullanılınca (handleReportSent) silinir.
     setDraftAlert(null);
     setIsModalOpen(true);
   };
@@ -727,6 +742,7 @@ export default function ReportForm({ preselectedDistrict }) {
         userName={userName}
         selectedEmails={selectedEmails}
         authorities={authorities}
+        onSent={handleReportSent}
       />
     </div>
   );

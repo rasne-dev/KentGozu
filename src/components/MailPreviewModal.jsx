@@ -14,9 +14,10 @@ import {
   Camera,
   Share2
 } from 'lucide-react';
-import { formatWhatsAppUrl, copyTextToClipboard, safeRemoveItem } from '../utils/helpers';
+import { formatWhatsAppUrl, copyTextToClipboard } from '../utils/helpers';
 import { openNativeOrWebMail, canUseSystemShare, shareReportContent } from '../utils/nativeBridge';
 import { getCityById } from '../data/cities';
+import useBackToClose from '../utils/useBackToClose';
 
 export default function MailPreviewModal({
   isOpen,
@@ -27,7 +28,8 @@ export default function MailPreviewModal({
   userNote,
   userName,
   selectedEmails,
-  authorities
+  authorities,
+  onSent
 }) {
   const [copiedField, setCopiedField] = useState(null);
   const [showMailOpeningHint, setShowMailOpeningHint] = useState(false);
@@ -61,6 +63,9 @@ export default function MailPreviewModal({
       setShowOtherOptions(false);
     }
   }, [isOpen]);
+
+  // Android/tarayıcı geri tuşu pencereyi kapatsın, uygulamadan çıkmasın
+  useBackToClose(isOpen, onClose);
 
   // Escape tuşu ile pencereyi kapatma
   useEffect(() => {
@@ -142,13 +147,13 @@ ${userName.trim() || 'Bir Kent Sakini'}
   };
 
   const handleCopyAll = async () => {
-    safeRemoveItem('kentgozu-draft-report');
+    onSent?.();
     const allContent = `KİME: ${primaryEmail}${ccEmails ? `\nBİLGİ (CC): ${ccEmails}` : ''}\nKONU: ${subject}\n\n${body}`;
     await handleCopyText(allContent, 'all');
   };
 
   const handleSendMail = () => {
-    safeRemoveItem('kentgozu-draft-report');
+    onSent?.();
     setShowMailOpeningHint(true);
     setTimeout(() => {
       openNativeOrWebMail({
@@ -162,7 +167,7 @@ ${userName.trim() || 'Bir Kent Sakini'}
   };
 
   const handleShareReport = async () => {
-    safeRemoveItem('kentgozu-draft-report');
+    onSent?.();
     const allContent = `KİME: ${primaryEmail}${ccEmails ? `\nBİLGİ (CC): ${ccEmails}` : ''}\nKONU: ${subject}\n\n${body}`;
     try {
       await shareReportContent({ title: subject, text: allContent });
@@ -172,6 +177,11 @@ ${userName.trim() || 'Bir Kent Sakini'}
   };
 
   const showShareButton = canUseSystemShare();
+  const isMobileDevice =
+    Boolean(window.Capacitor?.isNativePlatform?.()) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  const menuItemClass =
+    'flex items-center gap-2 px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors';
 
   const authWithWhatsApp = authorities.find((a) => a.email === primaryEmail && a.whatsapp) || authorities.find((a) => a.whatsapp);
   const whatsappMessage = [
@@ -197,7 +207,7 @@ ${userName.trim() || 'Bir Kent Sakini'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs overflow-y-auto cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 safe-overlay bg-slate-950/75 backdrop-blur-xs overflow-y-auto cursor-pointer"
     >
       <div
         role="dialog"
@@ -365,12 +375,13 @@ ${userName.trim() || 'Bir Kent Sakini'}
             Kapat ve Düzenle
           </button>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-            {/* Diğer Seçenekler Dropdown Menüsü */}
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            {/* Diğer Seçenekler: ek kanallar burada toplanır, ana ekran sade kalır */}
             <div className="relative" ref={optionsMenuRef}>
               <button
                 type="button"
                 onClick={() => setShowOtherOptions((prev) => !prev)}
+                aria-expanded={showOtherOptions}
                 className="inline-flex items-center gap-1.5 px-3 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
               >
                 <span>Diğer</span>
@@ -378,13 +389,39 @@ ${userName.trim() || 'Bir Kent Sakini'}
               </button>
 
               {showOtherOptions && (
-                <div className="absolute bottom-full mb-2 right-0 w-52 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 py-1.5 z-30 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute bottom-full mb-2 left-0 sm:left-auto sm:right-0 w-60 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 py-1.5 z-30 animate-in fade-in zoom-in-95 duration-100">
+                  {whatsappUrl && (
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => { setShowOtherOptions(false); onSent?.(); }}
+                      className={menuItemClass}
+                    >
+                      <MessageSquare className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>WhatsApp İhbar{whatsappInstitutionName ? ` (${whatsappInstitutionName})` : ''}</span>
+                    </a>
+                  )}
+
+                  {isMobileDevice && (
+                    <a
+                      href={gmailWebUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => { setShowOtherOptions(false); onSent?.(); }}
+                      className={menuItemClass}
+                    >
+                      <ExternalLink className="w-4 h-4 text-red-500 shrink-0" />
+                      <span>Gmail Web</span>
+                    </a>
+                  )}
+
                   <a
                     href={outlookWebUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => setShowOtherOptions(false)}
-                    className="flex items-center gap-2 px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                    onClick={() => { setShowOtherOptions(false); onSent?.(); }}
+                    className={menuItemClass}
                   >
                     <ExternalLink className="w-4 h-4 text-sky-500 shrink-0" />
                     <span>Outlook Web</span>
@@ -394,12 +431,26 @@ ${userName.trim() || 'Bir Kent Sakini'}
                     href={yahooWebUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => setShowOtherOptions(false)}
-                    className="flex items-center gap-2 px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                    onClick={() => { setShowOtherOptions(false); onSent?.(); }}
+                    className={menuItemClass}
                   >
                     <ExternalLink className="w-4 h-4 text-purple-500 shrink-0" />
                     <span>Yahoo Mail Web</span>
                   </a>
+
+                  {showShareButton && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowOtherOptions(false);
+                        handleShareReport();
+                      }}
+                      className={`${menuItemClass} w-full text-left cursor-pointer`}
+                    >
+                      <Share2 className="w-4 h-4 text-slate-500 shrink-0" />
+                      <span>Paylaş</span>
+                    </button>
+                  )}
 
                   <div className="my-1 border-t border-slate-100 dark:border-slate-700" />
 
@@ -408,7 +459,7 @@ ${userName.trim() || 'Bir Kent Sakini'}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setShowOtherOptions(false)}
-                    className="flex items-center gap-2 px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                    className={menuItemClass}
                   >
                     <ExternalLink className="w-4 h-4 text-slate-400 shrink-0" />
                     <span>CİMER Başvuru Portalı</span>
@@ -417,49 +468,26 @@ ${userName.trim() || 'Bir Kent Sakini'}
               )}
             </div>
 
-            {/* Gmail Web Butonu */}
-            <a
-              href={gmailWebUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition-colors shadow-xs"
-              title="Gmail Web İstemcisinde Aç"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>Gmail Web</span>
-            </a>
-
-            {/* Sistem Paylaşımı (Android Native / Mobil Web Share) */}
-            {showShareButton && (
-              <button
-                type="button"
-                onClick={handleShareReport}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-700 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-semibold rounded-xl transition-colors shadow-xs cursor-pointer"
-                title="Bildirimi sistem paylaşım menüsüyle paylaş"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Paylaş</span>
-              </button>
-            )}
-
-            {/* WhatsApp İhbar Butonu (Varsa doğrudan görünür) */}
-            {whatsappUrl && (
+            {/* Masaüstünde varsayılan e-posta uygulaması çoğu zaman yoktur; Gmail Web görünür kalır */}
+            {!isMobileDevice && (
               <a
-                href={whatsappUrl}
+                href={gmailWebUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition-colors shadow-xs"
+                title="Gmail Web İstemcisinde Aç"
+                onClick={() => onSent?.()}
               >
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span>WhatsApp İhbar{whatsappInstitutionName ? ` (${whatsappInstitutionName})` : ''}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Gmail Web</span>
               </a>
             )}
 
-            {/* Birincil Aksiyon Butonu */}
+            {/* Birincil aksiyon: telefonda e-posta uygulamasını (ör. Gmail) açar */}
             <button
               type="button"
               onClick={handleSendMail}
-              className="inline-flex items-center gap-2 px-4.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-blue-500/25 cursor-pointer active:scale-95"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-blue-500/25 cursor-pointer active:scale-95"
             >
               <Send className="w-4 h-4" />
               <span>E-Posta ile Gönder</span>

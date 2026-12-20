@@ -9,6 +9,7 @@ import OnboardingModal from './components/OnboardingModal';
 import { Eye, Scale, Smartphone, ShieldCheck, HelpCircle } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { safeGetItem, safeSetItem } from './utils/helpers';
+import useBackToClose from './utils/useBackToClose';
 
 export default function App() {
   const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -74,6 +75,9 @@ export default function App() {
 
   const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
+  // Kurum Rehberi'ndeyken geri tuşu uygulamadan çıkmak yerine bildirim ekranına döner
+  useBackToClose(activeTab !== 'report', () => setActiveTab('report'));
+
   const handleSelectDistrictForReport = (districtObj) => {
     setPreselectedDistrict(districtObj);
     setActiveTab('report');
@@ -103,7 +107,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-12 py-8 text-xs text-slate-500 dark:text-slate-400 transition-colors">
+      <footer style={{ paddingBottom: "calc(2rem + var(--sab))" }} className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-12 pt-8 text-xs text-slate-500 dark:text-slate-400 transition-colors">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-md bg-blue-600 flex items-center justify-center text-white">

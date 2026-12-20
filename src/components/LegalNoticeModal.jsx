@@ -1,7 +1,10 @@
 import React, { useEffect } from 'react';
 import { Scale, Lock, AlertCircle, ShieldAlert, ExternalLink } from 'lucide-react';
+import useBackToClose from '../utils/useBackToClose';
 
 export default function LegalNoticeModal({ isOpen, onClose }) {
+  useBackToClose(isOpen, onClose);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
@@ -18,7 +21,7 @@ export default function LegalNoticeModal({ isOpen, onClose }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs overflow-y-auto cursor-pointer"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 safe-overlay bg-slate-950/75 backdrop-blur-xs overflow-y-auto cursor-pointer"
     >
       <div
         role="dialog"

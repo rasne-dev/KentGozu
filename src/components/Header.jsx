@@ -3,9 +3,9 @@ import { Eye, Building2, ShieldCheck, AlertCircle, Sun, Moon, Smartphone, HelpCi
 
 export default function Header({ activeTab, setActiveTab, onOpenLegal, onOpenOnboarding, darkMode, onToggleDarkMode, hideApk = false }) {
   return (
-    <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-xs transition-colors duration-200">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+    <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-xs transition-colors duration-200 safe-top">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3">
           {/* Logo & Slogan */}
           <div 
             role="button"
@@ -39,12 +39,12 @@ export default function Header({ activeTab, setActiveTab, onOpenLegal, onOpenOnb
           </div>
 
           {/* Navigation & Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full scrollbar-none py-0.5">
+          <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto max-w-full scrollbar-none py-0.5">
             <button
               type="button"
               onClick={() => setActiveTab('report')}
               aria-current={activeTab === 'report' ? 'page' : undefined}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 ${
                 activeTab === 'report'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -58,14 +58,15 @@ export default function Header({ activeTab, setActiveTab, onOpenLegal, onOpenOnb
               type="button"
               onClick={() => setActiveTab('directory')}
               aria-current={activeTab === 'directory' ? 'page' : undefined}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 ${
                 activeTab === 'directory'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <Building2 className="w-4 h-4" />
-              <span>Kurum Rehberi</span>
+              <span className="sm:hidden">Rehber</span>
+              <span className="hidden sm:inline">Kurum Rehberi</span>
             </button>
 
             <button
